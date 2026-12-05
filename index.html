@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title«مرکز روانشناسی هدیه</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tahoma', 'Arial', sans-serif;
+        }
+        body {
+            background-color: #f4f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        header {
+            background-color: #ffffff;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2a9d8f;
+        }
+        nav a {
+            text-decoration: none;
+            color: #555;
+            margin-right: 20px;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        nav a:hover {
+            color: #2a9d8f;
+        }
+        .btn-contact {
+            background-color: #2a9d8f;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .btn-contact:hover {
+            background-color: #21867a;
+        }
+        .hero {
+            text-align: center;
+            padding: 100px 20px;
+            background: linear-gradient(135deg, #e0f2f1 0%, #ffffff 100%);
+        }
+        .hero h1 {
+            font-size: 40px;
+            color: #264653;
+            margin-bottom: 20px;
+        }
+        .hero p {
+            font-size: 18px;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto 30px auto;
+        }
+        .btn-primary {
+            background-color: #e76f51;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(231, 111, 81, 0.3);
+            transition: transform 0.2s;
+            display: inline-block;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+        }
+        .services {
+            padding: 80px 20px;
+            text-align: center;
+        }
+        .services h2 {
+            color: #264653;
+            font-size: 30px;
+            margin-bottom: 40px;
+        }
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            border-top: 5px solid #2a9d8f;
+        }
+        .card:hover {
+            transform: translateY(-10px);
+        }
+        .card h3 {
+            color: #2a9d8f;
+            margin-bottom: 15px;
+        }
+        .card p {
+            color: #666;
+            font-size: 15px;
+        }
+        .contact-section {
+            padding: 80px 20px;
+            background-color: #ffffff;
+            text-align: center;
+        }
+        .contact-section h2 {
+            color: #264653;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+        .contact-section p {
+            color: #666;
+            margin-bottom: 40px;
+        }
+        .contact-form {
+            max-width: 500px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            text-align: right;
+        }
+        .contact-form input, 
+        .contact-form textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+            background-color: #fafafa;
+        }
+        .contact-form input:focus, 
+        .contact-form textarea:focus {
+            outline: none;
+            border-color: #2a9d8f;
+            background-color: #fff;
+        }
+        .contact-form textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        footer {
+            background-color: #264653;
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 15px;
+            }
+            nav { margin-top: 15px; }
+            .hero h1 { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">مرکز روانشناسی هدیه</div>
+        <nav>
+            <a href="#">صفحه اصلی</a>
+            <a href="#">درباره ما</a>
+            <a href="#services">خدمات</a>
+        </nav>
+        <a href="#contact" class="btn-contact">تماس با ما</a>
+    </header>
+
+    <section class="hero">
+        <h1>به سوی آرامش درونی قدم بردارید</h1>
+        <p>ما اینجا هستیم تا در مسیر بهبود سلامت روان و رسیدن به زندگی شادتر و متعادل‌تر همراه شما باشیم. با مشاوران متخصص ما وقت مشاوره رزرو کنید.</p>
+        <a href="#contact" class="btn-primary">رزرو مشاوره</a>
+    </section>
+
+    <section class="services" id="services">
+        <h2>خدمات ما</h2>
+        <div class="service-grid">
+            <div class="card">
+                <h3>مشاوره فردی</h3>
+                <p>جلسات خصوصی برای غلبه بر اضطراب، افسردگی و مشکلات شخصی با بهره‌گیری از روش‌های علمی و روز دنیا.</p>
+            </div>
+            <div class="card">
+                <h3>زوج درمانی</h3>
+                <p>کمک به بهبود روابط، حل تعارضات و ایجاد ارتباطی عمیق‌تر و پایدارتر میان زوجین.</p>
+            </div>
+            <div class="card">
+                <h3>روانشناسی کودک</h3>
+                <p>ارزیابی و درمان مشکلات رفتاری و هیجانی کودکان برای رشد سالم و شاد آن‌ها.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact-section" id="contact">
+        <h2>درخواست رزرو مشاوره</h2>
+        <p>فرم زیر را پر کنید، همکاران ما در اسرع وقت با شما تماس خواهند گرفت.</p>
+        
+        <form class="contact-form" action="https://api.web3forms.com/submit" method="POST">
+            <input type="hidden" name="access_key" value="3838f2b3-0bce-4059-baeb-ddbb1a1d3311">
+            <input type="hidden" name="subject" value="پیام جدید از سایت روانشناسی">
+            
+            <input type="text" name="name" placeholder="نام و نام خانوادگی" required>
+            <input type="tel" name="phone" placeholder="شماره تماس" required>
+            <textarea name="message" placeholder="توضیحات یا پیام خود را اینجا بنویسید..." required></textarea>
+            
+            <button type="submit" class="btn-primary">ارسال درخواست</button>
+        </form>
+    </section>
+
+    <footer>
+        <p>تمامی حقوق برای مرکز روانشناسی هدیه محفوظ است © ۲۰۲۴</p>
+    </footer>
+</body>
+</html>
