@@ -54,12 +54,11 @@
         .btn-contact:hover {
             background-color: #21867a;
         }
+        /* بخش معرفی با گرادیانت رنگی (بدون عکس خارجی) */
         .hero {
             text-align: center;
             padding: 120px 20px;
-            background: linear-gradient(rgba(224, 242, 241, 0.9), rgba(255, 255, 255, 0.9)), url('https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=1920&q=80');
-            background-size: cover;
-            background-position: center;
+            background: linear-gradient(135deg, #e0f2f1 0%, #ffffff 100%);
         }
         .hero h1 {
             font-size: 40px;
@@ -90,6 +89,7 @@
         .btn-primary:hover {
             transform: translateY(-3px);
         }
+        /* بخش درباره ما */
         .about-section {
             padding: 80px 20px;
             background-color: #ffffff;
@@ -99,11 +99,17 @@
             gap: 40px;
             flex-wrap: wrap;
         }
-        .about-image {
-            width: 300px;
-            height: 300px;
+        /* جایگزین عکس درباره ما با یک دایره رنگی */
+        .about-image-placeholder {
+            width: 250px;
+            height: 250px;
             border-radius: 50%;
-            object-fit: cover;
+            background-color: #2a9d8f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 80px;
             box-shadow: 0 10px 20px rgba(0,0,0,0.1);
         }
         .about-text {
@@ -120,6 +126,7 @@
             font-size: 16px;
             margin-bottom: 15px;
         }
+        /* بخش خدمات */
         .services {
             padding: 80px 20px;
             text-align: center;
@@ -156,6 +163,7 @@
             color: #666;
             font-size: 15px;
         }
+        /* بخش فرم تماس */
         .contact-section {
             padding: 80px 20px;
             background-color: #ffffff;
@@ -236,7 +244,8 @@
     </section>
 
     <section class="about-section" id="about">
-        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80" alt="درباره ما" class="about-image">
+        <!-- جایگزین عکس با یک دایره رنگی -->
+        <div class="about-image-placeholder">♥</div>
         <div class="about-text">
             <h2>درباره ما</h2>
             <p>مرکز روانشناسی هدیه با تیمی از متخصصان مجرب و دلسوز، فضایی امن و بدون قضاوت را برای شما فراهم کرده است تا بتوانید درباره چالش‌های ذهنی و هیجانی خود صحبت کنید.</p>
