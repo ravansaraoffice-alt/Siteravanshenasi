@@ -1,4 +1,30 @@
-top: 0;
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مرکز روانشناسی هدیه</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tahoma', 'Arial', sans-serif;
+        }
+        body {
+            background-color: #f4f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        header {
+            background-color: #ffffff;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
             z-index: 100;
         }
         .logo {
@@ -30,8 +56,10 @@ top: 0;
         }
         .hero {
             text-align: center;
-            padding: 100px 20px;
-            background: linear-gradient(135deg, #e0f2f1 0%, #ffffff 100%);
+            padding: 120px 20px;
+            background: linear-gradient(rgba(224, 242, 241, 0.9), rgba(255, 255, 255, 0.9)), url('https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
         }
         .hero h1 {
             font-size: 40px;
@@ -40,9 +68,10 @@ top: 0;
         }
         .hero p {
             font-size: 18px;
-            color: #666;
+            color: #555;
             max-width: 600px;
             margin: 0 auto 30px auto;
+            font-weight: bold;
         }
         .btn-primary {
             background-color: #e76f51;
@@ -61,9 +90,40 @@ top: 0;
         .btn-primary:hover {
             transform: translateY(-3px);
         }
+        .about-section {
+            padding: 80px 20px;
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .about-image {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .about-text {
+            max-width: 500px;
+            text-align: right;
+        }
+        .about-text h2 {
+            color: #264653;
+            font-size: 30px;
+            margin-bottom: 20px;
+        }
+        .about-text p {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
         .services {
             padding: 80px 20px;
             text-align: center;
+            background-color: #f4f9f9;
         }
         .services h2 {
             color: #264653;
@@ -150,17 +210,20 @@ top: 0;
                 flex-direction: column;
                 padding: 15px;
             }
-            nav { margin-top: 15px; }
+            nav { margin-top: 15px; margin-bottom: 15px; }
             .hero h1 { font-size: 28px; }
+            .about-section { flex-direction: column; text-align: center; }
+            .about-text { text-align: center; }
         }
     </style>
 </head>
 <body>
+
     <header>
         <div class="logo">مرکز روانشناسی هدیه</div>
         <nav>
             <a href="#">صفحه اصلی</a>
-            <a href="#">درباره ما</a>
+            <a href="#about">درباره ما</a>
             <a href="#services">خدمات</a>
         </nav>
         <a href="#contact" class="btn-contact">تماس با ما</a>
@@ -170,6 +233,15 @@ top: 0;
         <h1>به سوی آرامش درونی قدم بردارید</h1>
         <p>ما اینجا هستیم تا در مسیر بهبود سلامت روان و رسیدن به زندگی شادتر و متعادل‌تر همراه شما باشیم. با مشاوران متخصص ما وقت مشاوره رزرو کنید.</p>
         <a href="#contact" class="btn-primary">رزرو مشاوره</a>
+    </section>
+
+    <section class="about-section" id="about">
+        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80" alt="درباره ما" class="about-image">
+        <div class="about-text">
+            <h2>درباره ما</h2>
+            <p>مرکز روانشناسی هدیه با تیمی از متخصصان مجرب و دلسوز، فضایی امن و بدون قضاوت را برای شما فراهم کرده است تا بتوانید درباره چالش‌های ذهنی و هیجانی خود صحبت کنید.</p>
+            <p>ما باور داریم که هر فردی توانایی رشد و رسیدن به آرامش را دارد. ما در این مسیر کنار شما هستیم تا با استفاده از روش‌های علمی و به‌روز، گامی موثر در جهت بهبود کیفیت زندگی‌تان برداریم.</p>
+        </div>
     </section>
 
     <section class="services" id="services">
@@ -209,5 +281,6 @@ top: 0;
     <footer>
         <p>تمامی حقوق برای مرکز روانشناسی هدیه محفوظ است © ۲۰۲۴</p>
     </footer>
+
 </body>
-</html>           
+</html>
