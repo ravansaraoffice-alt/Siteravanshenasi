@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -37,10 +38,10 @@ h2{font-size:16px;margin:22px 4px 12px}
  border-radius:18px;padding:15px;
 }
 #messages{
- min-height:90px;max-height:240px;
+ min-height:90px;max-height:300px;
  overflow-y:auto;font-size:13px;line-height:2;
 }
-.msg{padding:10px;margin:8px 0;border-radius:12px}
+.msg{padding:10px;margin:8px 0;border-radius:12px;white-space:pre-wrap}
 .bot{background:#263449}
 .user{background:#312e81;text-align:left}
 .inputrow{display:flex;gap:8px;margin-top:12px}
@@ -55,6 +56,7 @@ button{
  border-radius:12px;padding:12px 16px;
  font-family:Tahoma;cursor:pointer;
 }
+button:disabled{opacity:.6}
 .note{
  color:#94a3b8;font-size:11px;
  line-height:2;margin-top:20px;text-align:center;
@@ -63,7 +65,6 @@ button{
 </head>
 <body>
 <div class="app">
-
 <header>
  <h1>🌟 یار من</h1>
  <p>دستیار هوشمند و همراه روزانهٔ شما</p>
@@ -110,39 +111,76 @@ button{
 <div class="chat">
  <div id="messages">
   <div class="msg bot">
-   سلام! من یار من هستم 🌱<br>
+   سلام! من یار من هستم 🌱
    دوست داری امروز در چه کاری کمکت کنم؟
   </div>
  </div>
  <div class="inputrow">
   <input id="question" placeholder="اینجا بنویس...">
-  <button onclick="send()">ارسال</button>
+  <button id="sendButton" onclick="send()">ارسال</button>
  </div>
 </div>
 
 <div class="note">
-یار من؛ همراه هوشمند شما<br>
-نسخهٔ اولیه
+ یار من؛ همراه هوشمند شما<br>
+ نسخهٔ اولیه
 </div>
-
 </div>
 
 <script>
-function send(){
+const API_URL = "https://little-sun-d077.ravansaraoffice.workers.dev";
+
+async function send(){
  const input=document.getElementById('question');
  const box=document.getElementById('messages');
+ const button=document.getElementById('sendButton');
  const value=input.value.trim();
- if(!value)return;
- box.innerHTML += '<div class="msg user"></div>';
- box.lastElementChild.textContent=value;
- box.innerHTML += '<div class="msg bot">پیامت دریافت شد 🌱 اتصال هوش مصنوعی در مرحلهٔ بعد فعال می‌شود.</div>';
+
+ if(!value || button.disabled)return;
+
+ const userMsg=document.createElement('div');
+ userMsg.className='msg user';
+ userMsg.textContent=value;
+ box.appendChild(userMsg);
+
  input.value='';
+ button.disabled=true;
+
+ const waiting=document.createElement('div');
+ waiting.className='msg bot';
+ waiting.textContent='یار من در حال فکر کردن است...';
+ box.appendChild(waiting);
  box.scrollTop=box.scrollHeight;
+
+ try{
+  const response=await fetch(API_URL,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({prompt:value})
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || 'ارتباط با سرور برقرار نشد.');
+  }
+
+  waiting.textContent=data.reply || 'پاسخی دریافت نشد.';
+ }catch(error){
+  console.error(error);
+  waiting.textContent='ارتباط با هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کن.';
+ }
+
+ button.disabled=false;
+ box.scrollTop=box.scrollHeight;
+ input.focus();
 }
+
 function quick(value){
  document.getElementById('question').value=value;
  send();
 }
+
 document.getElementById('question').addEventListener('keydown',function(e){
  if(e.key==='Enter')send();
 });
