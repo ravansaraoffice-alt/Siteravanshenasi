@@ -43,7 +43,6 @@ export default {
       }
 
       const body = await request.json();
-      const body = await request.json();
 
       if (body.action === "tts") {
         const text = body.text;
