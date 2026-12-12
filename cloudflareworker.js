@@ -43,6 +43,58 @@ export default {
       }
 
       const body = await request.json();
+      const body = await request.json();
+
+      if (body.action === "tts") {
+        const text = body.text;
+        if (typeof text !== "string" || !text.trim() || text.length > 1500) {
+          return new Response(
+            JSON.stringify({ error: "متن برای پخش صدا نامعتبر یا بیش از حد طولانی است." }),
+            { status: 400, headers }
+          );
+        }
+        if (!env.ELEVENLABS_API_KEY) {
+          return new Response(
+            JSON.stringify({ error: "کلید سرویس صدا در سرور تنظیم نشده است." }),
+            { status: 503, headers }
+          );
+        }
+
+        const voiceId = "lJPIq7Xs1yPxOPRpdkpA";
+        const ttsResponse = await fetch(
+          `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
+          {
+            method: "POST",
+            headers: {
+              "xi-api-key": env.ELEVENLABS_API_KEY,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              text: text.trim(),
+              model_id: "eleven_v3",
+              language_code: "fa"
+            })
+          }
+        );
+
+        if (!ttsResponse.ok) {
+          const detail = await ttsResponse.text();
+          console.error("ElevenLabs TTS error:", ttsResponse.status, detail);
+          return new Response(
+            JSON.stringify({ error: "ساخت صدا انجام نشد. کمی بعد دوباره امتحان کن." }),
+            { status: 502, headers }
+          );
+        }
+
+        const audioHeaders = new Headers(headers);
+        audioHeaders.set("Content-Type", "audio/mpeg");
+        audioHeaders.set("Cache-Control", "no-store");
+        return new Response(ttsResponse.body, {
+          status: 200,
+          headers: audioHeaders
+        });
+      }
+
       const prompt = body.prompt;
 
       if (typeof prompt !== "string" || !prompt.trim()) {
