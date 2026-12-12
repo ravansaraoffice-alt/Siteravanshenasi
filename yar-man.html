@@ -57,6 +57,13 @@ button{
  font-family:Tahoma;cursor:pointer;
 }
 button:disabled{opacity:.6}
+.speak-button{
+ display:inline-block;margin-top:9px;padding:8px 12px;
+ background:#334155;color:#e2e8f0;border:1px solid #475569;
+ border-radius:10px;font-size:12px;
+}
+.speak-button:disabled{opacity:.6}
+
 .note{
  color:#94a3b8;font-size:11px;
  line-height:2;margin-top:20px;text-align:center;
@@ -165,7 +172,9 @@ async function send(){
    throw new Error(data.error || 'ارتباط با سرور برقرار نشد.');
   }
 
-  waiting.textContent=data.reply || 'پاسخی دریافت نشد.';
+  const reply=data.reply || 'پاسخی دریافت نشد.';
+  waiting.textContent=reply;
+  waiting.appendChild(createSpeakButton(reply));
  }catch(error){
   console.error(error);
   waiting.textContent='ارتباط با هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کن.';
@@ -174,6 +183,43 @@ async function send(){
  button.disabled=false;
  box.scrollTop=box.scrollHeight;
  input.focus();
+}
+
+function createSpeakButton(text){
+ const button=document.createElement('button');
+ button.className='speak-button';
+ button.textContent='🔊 پخش صدا';
+ button.onclick=async function(){
+  if(button.disabled)return;
+  button.disabled=true;
+  button.textContent='در حال آماده‌سازی صدا...';
+  try{
+   const response=await fetch(API_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'tts',text:text})
+   });
+   if(!response.ok){
+    let message='ساخت صدا انجام نشد.';
+    try{const data=await response.json();message=data.error||message;}catch(e){}
+    throw new Error(message);
+   }
+   const audioBlob=await response.blob();
+   const audioUrl=URL.createObjectURL(audioBlob);
+   const audio=new Audio(audioUrl);
+   audio.onended=()=>URL.revokeObjectURL(audioUrl);
+   audio.onerror=()=>{URL.revokeObjectURL(audioUrl);};
+   await audio.play();
+   button.textContent='🔊 پخش دوباره';
+  }catch(error){
+   console.error(error);
+   button.textContent='خطا؛ دوباره تلاش کن';
+   alert(error.message || 'پخش صدا انجام نشد.');
+  }finally{
+   button.disabled=false;
+  }
+ };
+ return button;
 }
 
 function quick(value){
