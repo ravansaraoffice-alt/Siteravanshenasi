@@ -123,9 +123,11 @@ button:disabled{opacity:.6}
   </div>
  </div>
  <div class="inputrow">
-  <input id="question" placeholder="اینجا بنویس...">
+  <input id="question" placeholder="اینجا بنویس یا با میکروفون صحبت کن...">
   <button id="sendButton" onclick="send()">ارسال</button>
+  <button id="micButton" type="button" onclick="toggleVoice()" aria-label="شروع صحبت">🎙️</button>
  </div>
+ <div id="voiceStatus" style="font-size:11px;color:#a5b4fc;margin-top:9px;text-align:center">برای صحبت، میکروفون را بزن</div>
 </div>
 
 <div class="note">
@@ -137,7 +139,7 @@ button:disabled{opacity:.6}
 <script>
 const API_URL = "https://little-sun-d077.ravansaraoffice.workers.dev";
 
-async function send(){
+async function send(voiceMode=false){
  const input=document.getElementById('question');
  const box=document.getElementById('messages');
  const button=document.getElementById('sendButton');
@@ -174,7 +176,9 @@ async function send(){
 
   const reply=data.reply || 'پاسخی دریافت نشد.';
   waiting.textContent=reply;
-  waiting.appendChild(createSpeakButton(reply));
+  const speakButton=createSpeakButton(reply);
+  waiting.appendChild(speakButton);
+  if(voiceMode) speakButton.click();
  }catch(error){
   console.error(error);
   waiting.textContent='ارتباط با هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کن.';
@@ -247,7 +251,11 @@ function createSpeakButton(text){
    audioControl.src=URL.createObjectURL(audioBlob);
    audioControl.load();
    audioControl.onended=()=>{button.textContent='🔊 پخش دوباره';};
-   button.textContent='صدا آماده شد؛ از دکمه پخش پایین استفاده کن';
+   button.textContent='صدا آماده شد';
+   const playAttempt=audioControl.play();
+   if(playAttempt && typeof playAttempt.catch==='function'){
+    playAttempt.catch(()=>{button.textContent='برای شنیدن پاسخ، پخش را بزن';});
+   }
   }catch(error){
    console.error('Yar-Man TTS error:',error);
    button.textContent='خطا؛ دوباره تلاش کن';
@@ -259,6 +267,65 @@ function createSpeakButton(text){
   }
  };
  return button;
+}
+
+
+let speechRecognition=null;
+let voiceIsListening=false;
+
+function toggleVoice(){
+ const SpeechAPI=window.SpeechRecognition || window.webkitSpeechRecognition;
+ const status=document.getElementById('voiceStatus');
+ const mic=document.getElementById('micButton');
+
+ if(!SpeechAPI){
+  status.textContent='تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ لطفاً Safari یا Chrome به‌روز را امتحان کن.';
+  return;
+ }
+ if(voiceIsListening){
+  speechRecognition.stop();
+  return;
+ }
+
+ speechRecognition=new SpeechAPI();
+ speechRecognition.lang='fa-IR';
+ speechRecognition.continuous=false;
+ speechRecognition.interimResults=false;
+ speechRecognition.maxAlternatives=1;
+
+ speechRecognition.onstart=()=>{
+  voiceIsListening=true;
+  mic.textContent='⏹️';
+  status.textContent='🎙️ دارم گوش می‌دهم؛ صحبت کن...';
+ };
+ speechRecognition.onresult=(event)=>{
+  const spoken=event.results[0][0].transcript.trim();
+  if(spoken){
+   document.getElementById('question').value=spoken;
+   status.textContent='صدایت دریافت شد؛ یار من پاسخ می‌دهد...';
+   send(true);
+  }
+ };
+ speechRecognition.onerror=(event)=>{
+  const messages={
+   'not-allowed':'اجازه استفاده از میکروفون داده نشد. دسترسی میکروفون مرورگر را فعال کن.',
+   'no-speech':'صدایی دریافت نشد؛ دوباره میکروفون را بزن.',
+   'network':'اتصال گفتار برقرار نشد؛ اینترنت و فیلترشکن را بررسی کن.'
+  };
+  status.textContent=messages[event.error] || 'تشخیص صدا انجام نشد؛ دوباره تلاش کن.';
+ };
+ speechRecognition.onend=()=>{
+  voiceIsListening=false;
+  mic.textContent='🎙️';
+  if(status.textContent.includes('دارم گوش می‌دهم')) status.textContent='برای صحبت، میکروفون را بزن';
+ };
+ try{
+  speechRecognition.start();
+ }catch(error){
+  voiceIsListening=false;
+  mic.textContent='🎙️';
+  status.textContent='میکروفون آماده نشد؛ یک بار دیگر امتحان کن.';
+ }
 }
 
 function quick(value){
