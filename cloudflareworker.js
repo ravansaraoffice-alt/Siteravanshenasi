@@ -85,55 +85,70 @@ export default {
         }
 
         const voiceId = "lJPIq7Xs1yPxOPRpdkpA";
+        const ttsController = new AbortController();
+        let ttsTimeoutId;
         try {
-          const ttsResponse = await fetch(
-            `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
-            {
-              method: "POST",
-              headers: {
-                "xi-api-key": env.ELEVENLABS_API_KEY,
-                "Content-Type": "application/json"
-              },
-              body: JSON.stringify({
-                text: text.trim(),
-                model_id: "eleven_v3",
-                language_code: "fa"
-              }),
-              signal: AbortSignal.timeout(45000)
-            }
-          );
-
-          if (!ttsResponse.ok) {
-            const detail = await ttsResponse.text();
-            console.error("ElevenLabs TTS error:", ttsResponse.status, detail);
-            return new Response(
-              JSON.stringify({ error: `سرویس صدا خطا داد (کد ${ttsResponse.status}).` }),
-              { status: 502, headers }
+          // A hard server-side deadline covers both the ElevenLabs request and MP3 download.
+          const ttsOperation = (async () => {
+            const ttsResponse = await fetch(
+              `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
+              {
+                method: "POST",
+                headers: {
+                  "xi-api-key": env.ELEVENLABS_API_KEY,
+                  "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                  text: text.trim(),
+                  model_id: "eleven_v3",
+                  language_code: "fa"
+                }),
+                signal: ttsController.signal
+              }
             );
-          }
 
-          // Buffer the complete MP3 before responding. This avoids an interrupted
-          // upstream stream reaching the browser and gives the request a clear timeout.
-          const audioBytes = await ttsResponse.arrayBuffer();
-          if (!audioBytes.byteLength) {
-            throw new Error("ElevenLabs returned an empty audio file");
-          }
+            if (!ttsResponse.ok) {
+              const detail = await ttsResponse.text();
+              console.error("ElevenLabs TTS error:", ttsResponse.status, detail);
+              throw new Error(`ElevenLabs HTTP ${ttsResponse.status}: ${detail.slice(0, 300)}`);
+            }
+
+            const audioBytes = await ttsResponse.arrayBuffer();
+            if (!audioBytes.byteLength) {
+              throw new Error("ElevenLabs returned an empty audio file");
+            }
+            return { audioBytes, contentType: ttsResponse.headers.get("Content-Type") || "audio/mpeg" };
+          })();
+
+          const timeoutOperation = new Promise((_, reject) => {
+            ttsTimeoutId = setTimeout(() => {
+              ttsController.abort();
+              reject(new Error("TTS_HARD_TIMEOUT_30000"));
+            }, 30000);
+          });
+
+          const { audioBytes, contentType } = await Promise.race([ttsOperation, timeoutOperation]);
+          clearTimeout(ttsTimeoutId);
+
           const audioHeaders = new Headers();
-          audioHeaders.set("Content-Type", ttsResponse.headers.get("Content-Type") || "audio/mpeg");
+          audioHeaders.set("Content-Type", contentType);
           audioHeaders.set("Cache-Control", "no-store");
           audioHeaders.set("Access-Control-Allow-Origin", allowedOrigin);
           audioHeaders.set("Access-Control-Allow-Methods", "POST, OPTIONS, GET");
           audioHeaders.set("Access-Control-Allow-Headers", "Content-Type");
           audioHeaders.set("Vary", "Origin");
           audioHeaders.set("Content-Length", String(audioBytes.byteLength));
-          return new Response(audioBytes, {
-            status: 200,
-            headers: audioHeaders
-          });
+          return new Response(audioBytes, { status: 200, headers: audioHeaders });
         } catch (ttsError) {
+          clearTimeout(ttsTimeoutId);
           console.error("ElevenLabs TTS request or audio download failed:", ttsError);
+          const isTimeout = String(ttsError).includes("TTS_HARD_TIMEOUT_30000");
           return new Response(
-            JSON.stringify({ error: "دریافت صدای کامل نشد یا سرویس در ۴۵ ثانیه پاسخ نداد. دوباره تلاش کن." }),
+            JSON.stringify({
+              error: isTimeout
+                ? "سرویس صدا در ۳۰ ثانیه پاسخ کامل نداد؛ دوباره تلاش کن."
+                : "ارتباط با سرویس صدا ناموفق بود؛ دوباره تلاش کن."
+            }),
             { status: 504, headers }
           );
         }
