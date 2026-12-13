@@ -237,14 +237,16 @@ function createSpeakButton(text){
    }
    audioControl=document.createElement('audio');
    audioControl.controls=true;
-   audioControl.preload='metadata';
+   audioControl.preload='auto';
    audioControl.playsInline=true;
+   audioControl.setAttribute('playsinline','');
    audioControl.style.display='block';
    audioControl.style.width='100%';
    audioControl.style.marginTop='10px';
-   audioControl.src=URL.createObjectURL(audioBlob);
-   audioControl.onended=()=>{button.textContent='🔊 پخش دوباره';};
    button.insertAdjacentElement('afterend',audioControl);
+   audioControl.src=URL.createObjectURL(audioBlob);
+   audioControl.load();
+   audioControl.onended=()=>{button.textContent='🔊 پخش دوباره';};
    button.textContent='صدا آماده شد؛ از دکمه پخش پایین استفاده کن';
   }catch(error){
    console.error('Yar-Man TTS error:',error);
