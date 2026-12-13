@@ -26,27 +26,33 @@ export default {
     if (request.method === "GET") {
       const url = new URL(request.url);
       if (url.searchParams.get("test") === "tts") {
-        if (!env.ELEVENLABS_API_KEY) {
-          return new Response(JSON.stringify({ ok: false, stage: "secret", error: "ELEVENLABS_API_KEY is missing" }), { status: 503, headers });
+        if (!env.CILLA_API_KEY) {
+          return new Response(JSON.stringify({ ok: false, stage: "secret_check", provider: "Cilla", error: "CILLA_API_KEY is missing" }), { status: 503, headers });
         }
         try {
-          const testResponse = await fetch(
-            "https://api.elevenlabs.io/v1/text-to-speech/lJPIq7Xs1yPxOPRpdkpA?output_format=mp3_44100_128",
-            {
-              method: "POST",
-              headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "Content-Type": "application/json" },
-              body: JSON.stringify({ text: "سلام، من یار من هستم.", model_id: "eleven_v3", language_code: "fa" }),
-              signal: AbortSignal.timeout(20000)
-            }
-          );
-          if (!testResponse.ok) {
-            const detail = (await testResponse.text()).slice(0, 500);
-            return new Response(JSON.stringify({ ok: false, stage: "elevenlabs", status: testResponse.status, detail }), { status: 502, headers });
+          const response = await fetch("https://api.oncillaai.com/v1/audio/speech", {
+            method: "POST",
+            headers: {
+              "x-api-key": env.CILLA_API_KEY,
+              "Content-Type": "application/json",
+              "Accept": "audio/mpeg"
+            },
+            body: JSON.stringify({
+              model: "cilla-lite-v2",
+              input: "سلام، من یار من هستم.",
+              voice: "mana",
+              response_format: "mp3"
+            }),
+            signal: AbortSignal.timeout(30000)
+          });
+          if (!response.ok) {
+            const detail = (await response.text()).slice(0, 400);
+            return new Response(JSON.stringify({ ok: false, stage: "cilla_api", status: response.status, detail }), { status: 502, headers });
           }
-          const audio = await testResponse.arrayBuffer();
-          return new Response(JSON.stringify({ ok: audio.byteLength > 0, stage: "complete", status: testResponse.status, audio_bytes: audio.byteLength }), { headers });
+          const audio = await response.arrayBuffer();
+          return new Response(JSON.stringify({ ok: audio.byteLength > 0, stage: "cilla_complete", provider: "Cilla", voice: "Mana", status: response.status, audio_bytes: audio.byteLength }), { headers });
         } catch (error) {
-          return new Response(JSON.stringify({ ok: false, stage: "network_or_timeout", error: String(error) }), { status: 504, headers });
+          return new Response(JSON.stringify({ ok: false, stage: "network_or_timeout", provider: "Cilla", error: String(error) }), { status: 504, headers });
         }
       }
       return new Response(
@@ -96,7 +102,7 @@ export default {
                 "Accept": "audio/mpeg"
               },
               body: JSON.stringify({
-                model: "cilla-lite",
+                model: "cilla-lite-v2",
                 input: text.trim(),
                 voice: "mana",
                 response_format: "mp3"
