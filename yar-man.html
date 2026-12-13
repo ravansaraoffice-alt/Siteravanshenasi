@@ -199,7 +199,7 @@ function createSpeakButton(text){
   button.disabled=true;
   button.textContent='در حال ساخت و دریافت صدا...';
   const controller=new AbortController();
-  const timeoutId=setTimeout(()=>controller.abort(),60000);
+  const timeoutId=setTimeout(()=>controller.abort(),40000);
 
   try{
    const response=await fetch(API_URL,{
@@ -209,9 +209,19 @@ function createSpeakButton(text){
     signal:controller.signal
    });
    if(!response.ok){
-    let message='ساخت صدا انجام نشد.';
-    try{const data=await response.json();message=data.error||message;}catch(e){}
-    throw new Error(message);
+    let detail='';
+    try{
+     const raw=await response.text();
+     try{const data=JSON.parse(raw);detail=data.error||raw;}
+     catch(e){detail=raw;}
+    }catch(e){}
+    throw new Error('خطای سرور ('+response.status+'): '+(detail||'ساخت صدا انجام نشد.'));
+   }
+
+   const contentType=response.headers.get('content-type')||'';
+   if(!contentType.includes('audio')){
+    const detail=await response.text().catch(()=> '');
+    throw new Error('پاسخ سرور فایل صوتی نیست: '+detail.slice(0,180));
    }
 
    const audioBlob=await response.blob();
@@ -234,7 +244,7 @@ function createSpeakButton(text){
   }catch(error){
    console.error('Yar-Man TTS error:',error);
    button.textContent='خطا؛ دوباره تلاش کن';
-   alert(error.name==='AbortError'?'دریافت صدا بیش از یک دقیقه طول کشید.':(error.message || 'دریافت صدا انجام نشد.'));
+   alert(error.name==='AbortError'?'دریافت صدا بیش از ۴۰ ثانیه طول کشید.':(error.message || 'دریافت صدا انجام نشد.'));
   }finally{
    clearTimeout(timeoutId);
    loading=false;
