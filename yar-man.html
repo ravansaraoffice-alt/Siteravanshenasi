@@ -204,7 +204,7 @@ function createSpeakButton(text){
   button.disabled=true;
   button.textContent='در حال ساخت و دریافت صدا...';
   const controller=new AbortController();
-  const timeoutId=setTimeout(()=>controller.abort(),40000);
+  const timeoutId=setTimeout(()=>controller.abort(),80000);
 
   try{
    const response=await fetch(API_URL,{
