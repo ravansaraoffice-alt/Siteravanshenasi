@@ -194,7 +194,7 @@ function createSpeakButton(text){
  button.onclick=async function(){
   if(button.disabled)return;
   button.disabled=true;
-  button.textContent='در حال آماده‌سازی صدا...';
+  button.textContent='در حال اتصال به سرویس صدا...';
   const controller=new AbortController();
   const timeoutId=setTimeout(()=>controller.abort(),60000);
   let audioUrl=null;
@@ -205,11 +205,13 @@ function createSpeakButton(text){
     body:JSON.stringify({action:'tts',text:speechText}),
     signal:controller.signal
    });
+   button.textContent='در حال دریافت فایل صوتی...';
    if(!response.ok){
     let message='ساخت صدا انجام نشد.';
     try{const data=await response.json();message=data.error||message;}catch(e){}
     throw new Error(message);
    }
+   button.textContent='فایل دریافت شد؛ آماده پخش...';
    const audioBlob=await response.blob();
    if(!audioBlob.size)throw new Error('فایل صوتی خالی دریافت شد.');
    audioUrl=URL.createObjectURL(audioBlob);
