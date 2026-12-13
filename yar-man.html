@@ -191,13 +191,32 @@ function createSpeakButton(text){
  button.textContent='🔊 پخش صدا';
  const speechText=String(text || '').trim().slice(0,120);
  button.title='برای جلوگیری از طولانی شدن ساخت صدا، حداکثر ۱۲۰ نویسه اول خوانده می‌شود.';
+ let audio=null;
+ let audioUrl=null;
+ let readyToPlay=false;
+ let loading=false;
+
  button.onclick=async function(){
-  if(button.disabled)return;
+  if(loading)return;
+
+  if(readyToPlay && audio){
+   try{
+    await audio.play();
+    button.textContent='🔊 پخش دوباره';
+   }catch(error){
+    console.error('Yar-Man audio playback error:',error);
+    button.textContent='برای پخش دوباره لمس کن';
+    alert('مرورگر اجازه پخش صدا نداد. دوباره روی دکمه بزن.');
+   }
+   return;
+  }
+
+  loading=true;
   button.disabled=true;
   button.textContent='در حال اتصال به سرویس صدا...';
   const controller=new AbortController();
   const timeoutId=setTimeout(()=>controller.abort(),60000);
-  let audioUrl=null;
+
   try{
    const response=await fetch(API_URL,{
     method:'POST',
@@ -205,27 +224,32 @@ function createSpeakButton(text){
     body:JSON.stringify({action:'tts',text:speechText}),
     signal:controller.signal
    });
-   button.textContent='در حال دریافت فایل صوتی...';
    if(!response.ok){
     let message='ساخت صدا انجام نشد.';
     try{const data=await response.json();message=data.error||message;}catch(e){}
     throw new Error(message);
    }
-   button.textContent='فایل دریافت شد؛ آماده پخش...';
+
+   button.textContent='در حال دریافت فایل صوتی...';
    const audioBlob=await response.blob();
    if(!audioBlob.size)throw new Error('فایل صوتی خالی دریافت شد.');
+
    audioUrl=URL.createObjectURL(audioBlob);
-   const audio=new Audio(audioUrl);
-   audio.onended=()=>{URL.revokeObjectURL(audioUrl);audioUrl=null;};
-   audio.onerror=()=>{if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=null;};
-   await audio.play();
-   button.textContent='🔊 پخش دوباره';
+   audio=new Audio();
+   audio.preload='auto';
+   audio.src=audioUrl;
+   audio.onended=()=>{button.textContent='🔊 پخش دوباره';};
+   audio.onerror=()=>{button.textContent='خطا در پخش؛ دوباره تلاش کن';};
+
+   readyToPlay=true;
+   button.textContent='▶️ فایل آماده است؛ برای شنیدن لمس کن';
   }catch(error){
-   console.error('Yar-Man audio playback error:',error);
+   console.error('Yar-Man audio preparation error:',error);
    button.textContent='خطا؛ دوباره تلاش کن';
-   alert(error.name==='AbortError'?'ساخت یا دریافت صدا بیش از یک دقیقه طول کشید. متن کوتاه‌تری را امتحان کن.':(error.message || 'پخش صدا انجام نشد.'));
+   alert(error.name==='AbortError'?'ساخت یا دریافت صدا بیش از یک دقیقه طول کشید. دوباره تلاش کن.':(error.message || 'دریافت صدا انجام نشد.'));
   }finally{
    clearTimeout(timeoutId);
+   loading=false;
    button.disabled=false;
   }
  };
