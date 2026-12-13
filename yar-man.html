@@ -189,8 +189,8 @@ function createSpeakButton(text){
  const button=document.createElement('button');
  button.className='speak-button';
  button.textContent='🔊 پخش صدا';
- const speechText=String(text || '').trim().slice(0,700);
- button.title='برای جلوگیری از طولانی شدن ساخت صدا، حداکثر ۷۰۰ نویسه اول خوانده می‌شود.';
+ const speechText=String(text || '').trim().slice(0,120);
+ button.title='برای جلوگیری از طولانی شدن ساخت صدا، حداکثر ۱۲۰ نویسه اول خوانده می‌شود.';
  button.onclick=async function(){
   if(button.disabled)return;
   button.disabled=true;
