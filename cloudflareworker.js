@@ -112,9 +112,12 @@ export default {
             );
           }
 
-          // Read the complete audio while the timeout signal is still active.
-          // Stream the audio directly instead of buffering the whole file in the Worker.
-          // This reduces memory use and avoids waiting for arrayBuffer() before responding.
+          // Buffer the complete MP3 before responding. This avoids an interrupted
+          // upstream stream reaching the browser and gives the request a clear timeout.
+          const audioBytes = await ttsResponse.arrayBuffer();
+          if (!audioBytes.byteLength) {
+            throw new Error("ElevenLabs returned an empty audio file");
+          }
           const audioHeaders = new Headers();
           audioHeaders.set("Content-Type", ttsResponse.headers.get("Content-Type") || "audio/mpeg");
           audioHeaders.set("Cache-Control", "no-store");
@@ -122,9 +125,8 @@ export default {
           audioHeaders.set("Access-Control-Allow-Methods", "POST, OPTIONS, GET");
           audioHeaders.set("Access-Control-Allow-Headers", "Content-Type");
           audioHeaders.set("Vary", "Origin");
-          const upstreamLength = ttsResponse.headers.get("Content-Length");
-          if (upstreamLength) audioHeaders.set("Content-Length", upstreamLength);
-          return new Response(ttsResponse.body, {
+          audioHeaders.set("Content-Length", String(audioBytes.byteLength));
+          return new Response(audioBytes, {
             status: 200,
             headers: audioHeaders
           });
