@@ -113,12 +113,18 @@ export default {
           }
 
           // Read the complete audio while the timeout signal is still active.
-          const audioData = await ttsResponse.arrayBuffer();
-          const audioHeaders = new Headers(headers);
-          audioHeaders.set("Content-Type", "audio/mpeg");
+          // Stream the audio directly instead of buffering the whole file in the Worker.
+          // This reduces memory use and avoids waiting for arrayBuffer() before responding.
+          const audioHeaders = new Headers();
+          audioHeaders.set("Content-Type", ttsResponse.headers.get("Content-Type") || "audio/mpeg");
           audioHeaders.set("Cache-Control", "no-store");
-          audioHeaders.set("Content-Length", String(audioData.byteLength));
-          return new Response(audioData, {
+          audioHeaders.set("Access-Control-Allow-Origin", allowedOrigin);
+          audioHeaders.set("Access-Control-Allow-Methods", "POST, OPTIONS, GET");
+          audioHeaders.set("Access-Control-Allow-Headers", "Content-Type");
+          audioHeaders.set("Vary", "Origin");
+          const upstreamLength = ttsResponse.headers.get("Content-Length");
+          if (upstreamLength) audioHeaders.set("Content-Length", upstreamLength);
+          return new Response(ttsResponse.body, {
             status: 200,
             headers: audioHeaders
           });
