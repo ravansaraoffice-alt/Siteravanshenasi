@@ -24,6 +24,31 @@ export default {
     }
 
     if (request.method === "GET") {
+      const url = new URL(request.url);
+      if (url.searchParams.get("test") === "tts") {
+        if (!env.ELEVENLABS_API_KEY) {
+          return new Response(JSON.stringify({ ok: false, stage: "secret", error: "ELEVENLABS_API_KEY is missing" }), { status: 503, headers });
+        }
+        try {
+          const testResponse = await fetch(
+            "https://api.elevenlabs.io/v1/text-to-speech/lJPIq7Xs1yPxOPRpdkpA?output_format=mp3_44100_128",
+            {
+              method: "POST",
+              headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "Content-Type": "application/json" },
+              body: JSON.stringify({ text: "سلام، من یار من هستم.", model_id: "eleven_v3", language_code: "fa" }),
+              signal: AbortSignal.timeout(20000)
+            }
+          );
+          if (!testResponse.ok) {
+            const detail = (await testResponse.text()).slice(0, 500);
+            return new Response(JSON.stringify({ ok: false, stage: "elevenlabs", status: testResponse.status, detail }), { status: 502, headers });
+          }
+          const audio = await testResponse.arrayBuffer();
+          return new Response(JSON.stringify({ ok: audio.byteLength > 0, stage: "complete", status: testResponse.status, audio_bytes: audio.byteLength }), { headers });
+        } catch (error) {
+          return new Response(JSON.stringify({ ok: false, stage: "network_or_timeout", error: String(error) }), { status: 504, headers });
+        }
+      }
       return new Response(
         JSON.stringify({ status: "Yar-Man AI is ready" }),
         { headers }
