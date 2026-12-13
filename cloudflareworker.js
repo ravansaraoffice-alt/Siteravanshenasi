@@ -77,80 +77,70 @@ export default {
             { status: 400, headers }
           );
         }
-        if (!env.ELEVENLABS_API_KEY) {
+        if (!env.CILLA_API_KEY) {
           return new Response(
-            JSON.stringify({ error: "کلید سرویس صدا در سرور تنظیم نشده است." }),
+            JSON.stringify({ error: "کلید سرویس Cilla در سرور تنظیم نشده است." }),
             { status: 503, headers }
           );
         }
 
-        const voiceId = "lJPIq7Xs1yPxOPRpdkpA";
-        const ttsController = new AbortController();
-        let ttsTimeoutId;
+        const controller = new AbortController();
+        let timeoutId;
         try {
-          // A hard server-side deadline covers both the ElevenLabs request and MP3 download.
-          const ttsOperation = (async () => {
-            const ttsResponse = await fetch(
-              `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
-              {
-                method: "POST",
-                headers: {
-                  "xi-api-key": env.ELEVENLABS_API_KEY,
-                  "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                  text: text.trim(),
-                  model_id: "eleven_v3",
-                  language_code: "fa"
-                }),
-                signal: ttsController.signal
-              }
-            );
+          const operation = (async () => {
+            const response = await fetch("https://api.oncillaai.com/v1/audio/speech", {
+              method: "POST",
+              headers: {
+                "x-api-key": env.CILLA_API_KEY,
+                "Content-Type": "application/json",
+                "Accept": "audio/mpeg"
+              },
+              body: JSON.stringify({
+                model: "cilla-lite-v2",
+                input: text.trim(),
+                voice: "mana",
+                response_format: "mp3"
+              }),
+              signal: controller.signal
+            });
 
-            if (!ttsResponse.ok) {
-              const detail = await ttsResponse.text();
-              console.error("ElevenLabs TTS error:", ttsResponse.status, detail);
-              throw new Error(`ElevenLabs HTTP ${ttsResponse.status}: ${detail.slice(0, 300)}`);
+            if (!response.ok) {
+              const detail = (await response.text()).slice(0, 400);
+              console.error("Cilla TTS error:", response.status, detail);
+              throw new Error("Cilla HTTP " + response.status + ": " + detail);
             }
 
-            const audioBytes = await ttsResponse.arrayBuffer();
-            if (!audioBytes.byteLength) {
-              throw new Error("ElevenLabs returned an empty audio file");
-            }
-            return { audioBytes, contentType: ttsResponse.headers.get("Content-Type") || "audio/mpeg" };
+            const audioBytes = await response.arrayBuffer();
+            if (!audioBytes.byteLength) throw new Error("Cilla returned an empty audio file");
+            return { audioBytes, contentType: response.headers.get("Content-Type") || "audio/mpeg" };
           })();
 
-          const timeoutOperation = new Promise((_, reject) => {
-            ttsTimeoutId = setTimeout(() => {
-              ttsController.abort();
-              reject(new Error("TTS_HARD_TIMEOUT_30000"));
-            }, 30000);
+          const timeout = new Promise((_, reject) => {
+            timeoutId = setTimeout(() => {
+              controller.abort();
+              reject(new Error("CILLA_TTS_TIMEOUT"));
+            }, 45000);
           });
 
-          const { audioBytes, contentType } = await Promise.race([ttsOperation, timeoutOperation]);
-          clearTimeout(ttsTimeoutId);
-
-          const audioHeaders = new Headers();
+          const { audioBytes, contentType } = await Promise.race([operation, timeout]);
+          clearTimeout(timeoutId);
+          const audioHeaders = new Headers(headers);
           audioHeaders.set("Content-Type", contentType);
           audioHeaders.set("Cache-Control", "no-store");
-          audioHeaders.set("Access-Control-Allow-Origin", allowedOrigin);
-          audioHeaders.set("Access-Control-Allow-Methods", "POST, OPTIONS, GET");
-          audioHeaders.set("Access-Control-Allow-Headers", "Content-Type");
-          audioHeaders.set("Vary", "Origin");
           audioHeaders.set("Content-Length", String(audioBytes.byteLength));
           return new Response(audioBytes, { status: 200, headers: audioHeaders });
         } catch (ttsError) {
-          clearTimeout(ttsTimeoutId);
-          const detail = String(ttsError && ttsError.message ? ttsError.message : ttsError).slice(0, 240);
-          console.error("ElevenLabs TTS request or audio download failed:", detail);
-          const isTimeout = detail.includes("TTS_HARD_TIMEOUT_30000") || (ttsController.signal.aborted);
+          clearTimeout(timeoutId);
+          const detail = String(ttsError && ttsError.message ? ttsError.message : ttsError).slice(0, 300);
+          const timedOut = detail.includes("CILLA_TTS_TIMEOUT") || controller.signal.aborted;
+          console.error("Cilla TTS failed:", detail);
           return new Response(
             JSON.stringify({
-              error: isTimeout
-                ? "سرویس صدا در ۳۰ ثانیه پاسخ کامل نداد؛ دوباره تلاش کن."
-                : "خطای ارتباط با ElevenLabs: " + detail
+              error: timedOut
+                ? "سرویس صدای مانا در ۴۵ ثانیه پاسخ نداد؛ دوباره تلاش کن."
+                : "خطای ارتباط با Cilla: " + detail
             }),
-            { status: isTimeout ? 504 : 502, headers }
+            { status: timedOut ? 504 : 502, headers }
           );
         }
       }
