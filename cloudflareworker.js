@@ -38,7 +38,7 @@ export default {
               "Accept": "audio/mpeg"
             },
             body: JSON.stringify({
-              model: "cilla-lite-v2",
+              model: "cilla-lite",
               input: "سلام، من یار من هستم.",
               voice: "mana",
               response_format: "mp3"
@@ -102,7 +102,7 @@ export default {
                 "Accept": "audio/mpeg"
               },
               body: JSON.stringify({
-                model: "cilla-lite-v2",
+                model: "cilla-lite",
                 input: text.trim(),
                 voice: "mana",
                 response_format: "mp3"
