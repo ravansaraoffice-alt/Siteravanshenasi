@@ -270,62 +270,101 @@ function createSpeakButton(text){
 }
 
 
-let speechRecognition=null;
+let mediaRecorder=null;
+let recordedChunks=[];
 let voiceIsListening=false;
+let activeMicStream=null;
 
-function toggleVoice(){
- const SpeechAPI=window.SpeechRecognition || window.webkitSpeechRecognition;
+async function toggleVoice(){
  const status=document.getElementById('voiceStatus');
  const mic=document.getElementById('micButton');
 
- if(!SpeechAPI){
-  status.textContent='تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ لطفاً Safari یا Chrome به‌روز را امتحان کن.';
-  return;
- }
  if(voiceIsListening){
-  speechRecognition.stop();
+  voiceIsListening=false;
+  mic.disabled=true;
+  mic.textContent='⌛';
+  status.textContent='در حال آماده‌سازی صدایت...';
+  try{
+   if(mediaRecorder && mediaRecorder.state!=='inactive') mediaRecorder.stop();
+  }catch(error){
+   status.textContent='پایان ضبط انجام نشد؛ دوباره امتحان کن.';
+   mic.disabled=false;
+   mic.textContent='🎙️';
+   return;
+  }
   return;
  }
 
- speechRecognition=new SpeechAPI();
- speechRecognition.lang='fa-IR';
- speechRecognition.continuous=false;
- speechRecognition.interimResults=false;
- speechRecognition.maxAlternatives=1;
-
- speechRecognition.onstart=()=>{
-  voiceIsListening=true;
-  mic.textContent='⏹️';
-  status.textContent='🎙️ دارم گوش می‌دهم؛ صحبت کن...';
- };
- speechRecognition.onresult=(event)=>{
-  const spoken=event.results[0][0].transcript.trim();
-  if(spoken){
-   document.getElementById('question').value=spoken;
-   status.textContent='صدایت دریافت شد؛ یار من پاسخ می‌دهد...';
-   send(true);
-  }
- };
- speechRecognition.onerror=(event)=>{
-  const messages={
-   'not-allowed':'اجازه استفاده از میکروفون داده نشد. دسترسی میکروفون مرورگر را فعال کن.',
-   'no-speech':'صدایی دریافت نشد؛ دوباره میکروفون را بزن.',
-   'network':'اتصال گفتار برقرار نشد؛ اینترنت و فیلترشکن را بررسی کن.'
-  };
-  status.textContent=messages[event.error] || 'تشخیص صدا انجام نشد؛ دوباره تلاش کن.';
- };
- speechRecognition.onend=()=>{
-  voiceIsListening=false;
-  mic.textContent='🎙️';
-  if(status.textContent.includes('دارم گوش می‌دهم')) status.textContent='برای صحبت، میکروفون را بزن';
- };
- try{
-  speechRecognition.start();
- }catch(error){
-  voiceIsListening=false;
-  mic.textContent='🎙️';
-  status.textContent='میکروفون آماده نشد؛ یک بار دیگر امتحان کن.';
+ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+  status.textContent='ضبط صدا در این مرورگر در دسترس نیست. سایت را در Chrome یا Safari به‌روز باز کن.';
+  return;
  }
+
+ try{
+  activeMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  recordedChunks=[];
+  let options={};
+  if(MediaRecorder.isTypeSupported('audio/mp4')) options.mimeType='audio/mp4';
+  else if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) options.mimeType='audio/webm;codecs=opus';
+  else if(MediaRecorder.isTypeSupported('audio/webm')) options.mimeType='audio/webm';
+
+  mediaRecorder=new MediaRecorder(activeMicStream,options);
+  mediaRecorder.ondataavailable=(event)=>{
+   if(event.data && event.data.size) recordedChunks.push(event.data);
+  };
+  mediaRecorder.onerror=()=>{
+   status.textContent='ضبط صدا با مشکل روبه‌رو شد؛ دوباره تلاش کن.';
+   finishMic();
+  };
+  mediaRecorder.onstop=async()=>{
+   const mimeType=mediaRecorder.mimeType || (recordedChunks[0] && recordedChunks[0].type) || 'audio/mp4';
+   const audioBlob=new Blob(recordedChunks,{type:mimeType});
+   finishMic();
+   if(!audioBlob.size){
+    status.textContent='صدایی ضبط نشد؛ دوباره میکروفون را بزن.';
+    return;
+   }
+   status.textContent='در حال تبدیل صدا به متن فارسی...';
+   try{
+    const response=await fetch(API_URL,{
+     method:'POST',
+     headers:{'Content-Type':audioBlob.type || 'audio/mp4','X-Voice-Action':'transcribe'},
+     body:audioBlob
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error || 'تبدیل صدا انجام نشد.');
+    const spoken=String(data.text || '').trim();
+    if(!spoken) throw new Error('صدای واضحی دریافت نشد؛ دوباره امتحان کن.');
+    document.getElementById('question').value=spoken;
+    status.textContent='صدایت دریافت شد؛ یار من پاسخ می‌دهد...';
+    send(true);
+   }catch(error){
+    status.textContent=error.message || 'تبدیل صدا انجام نشد؛ دوباره تلاش کن.';
+   }
+  };
+  mediaRecorder.start();
+  voiceIsListening=true;
+  mic.textContent='⏹️ پایان صحبت';
+  status.textContent='🎙️ دارم گوش می‌دهم؛ صحبت کن و برای پایان دوباره همین دکمه را بزن.';
+ }catch(error){
+  finishMic();
+  if(error.name==='NotAllowedError' || error.name==='PermissionDeniedError'){
+   status.textContent='اجازه میکروفون داده نشد؛ دسترسی میکروفون سایت را فعال کن.';
+  }else{
+   status.textContent='میکروفون باز نشد؛ دوباره امتحان کن.';
+  }
+ }
+}
+
+function finishMic(){
+ voiceIsListening=false;
+ if(activeMicStream){
+  activeMicStream.getTracks().forEach(track=>track.stop());
+  activeMicStream=null;
+ }
+ const mic=document.getElementById('micButton');
+ mic.disabled=false;
+ mic.textContent='🎙️';
 }
 
 function quick(value){
