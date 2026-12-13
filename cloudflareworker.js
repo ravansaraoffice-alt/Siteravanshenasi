@@ -46,9 +46,9 @@ export default {
 
       if (body.action === "tts") {
         const text = body.text;
-        if (typeof text !== "string" || !text.trim() || text.length > 1500) {
+        if (typeof text !== "string" || !text.trim() || text.length > 4500) {
           return new Response(
-            JSON.stringify({ error: "متن برای پخش صدا نامعتبر یا بیش از حد طولانی است." }),
+            JSON.stringify({ error: "متن برای پخش صدا خالی است یا از ۴۵۰۰ نویسه بیشتر است." }),
             { status: 400, headers }
           );
         }
