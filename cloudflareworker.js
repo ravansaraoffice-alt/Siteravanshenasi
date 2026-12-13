@@ -73,6 +73,25 @@ export default {
         throw new Error("AI binding is missing");
       }
 
+      const incomingType = request.headers.get("Content-Type") || "";
+      if (incomingType.startsWith("audio/")) {
+        const audioBuffer = await request.arrayBuffer();
+        if (!audioBuffer.byteLength || audioBuffer.byteLength > 10 * 1024 * 1024) {
+          return new Response(JSON.stringify({ error: "حجم صدای ضبط‌شده نامعتبر است." }), { status: 400, headers });
+        }
+        try {
+          const result = await env.AI.run("@cf/openai/whisper", {
+            audio: [...new Uint8Array(audioBuffer)]
+          });
+          const transcript = typeof result.text === "string" ? result.text.trim() : "";
+          if (!transcript) throw new Error("Empty transcription");
+          return new Response(JSON.stringify({ text: transcript }), { headers });
+        } catch (error) {
+          console.error("Whisper transcription failed:", String(error));
+          return new Response(JSON.stringify({ error: "تبدیل صدای شما به متن انجام نشد؛ دوباره امتحان کن." }), { status: 502, headers });
+        }
+      }
+
       const body = await request.json();
 
       if (body.action === "transcribe") {
