@@ -189,7 +189,12 @@ function createSpeakButton(text){
  const button=document.createElement('button');
  button.className='speak-button';
  button.textContent='🔊 دریافت صدا';
- const speechText=String(text || '').trim().slice(0,120);
+ const fullSpeechText=String(text || '').trim();
+ let speechText=fullSpeechText.slice(0,500);
+ if(fullSpeechText.length>500){
+  const punctuation=Math.max(speechText.lastIndexOf('؟'),speechText.lastIndexOf('!'),speechText.lastIndexOf('؛'),speechText.lastIndexOf('.'),speechText.lastIndexOf('،'));
+  if(punctuation>250)speechText=speechText.slice(0,punctuation+1);
+ }
  let audioControl=null;
  let loading=false;
 
