@@ -75,6 +75,28 @@ export default {
 
       const body = await request.json();
 
+      if (body.action === "transcribe") {
+        const contentType = request.headers.get("Content-Type") || "";
+        if (!contentType.startsWith("audio/")) {
+          return new Response(JSON.stringify({ error: "فایل صوتی معتبر دریافت نشد." }), { status: 400, headers });
+        }
+        const audioBuffer = await request.arrayBuffer();
+        if (!audioBuffer.byteLength || audioBuffer.byteLength > 10 * 1024 * 1024) {
+          return new Response(JSON.stringify({ error: "حجم صدای ضبط‌شده نامعتبر است یا بیش از حد مجاز است." }), { status: 400, headers });
+        }
+        try {
+          const result = await env.AI.run("@cf/openai/whisper", {
+            audio: [...new Uint8Array(audioBuffer)]
+          });
+          const transcript = typeof result.text === "string" ? result.text.trim() : "";
+          if (!transcript) throw new Error("No transcription returned");
+          return new Response(JSON.stringify({ text: transcript }), { headers });
+        } catch (error) {
+          console.error("Whisper transcription failed:", String(error));
+          return new Response(JSON.stringify({ error: "صدای شما به متن تبدیل نشد؛ دوباره امتحان کن." }), { status: 502, headers });
+        }
+      }
+
       if (body.action === "tts") {
         const text = body.text;
         if (typeof text !== "string" || !text.trim() || text.length > 4500) {
