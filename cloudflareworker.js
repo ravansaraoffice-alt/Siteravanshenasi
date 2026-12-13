@@ -60,27 +60,37 @@ export default {
         }
 
         const voiceId = "lJPIq7Xs1yPxOPRpdkpA";
-        const ttsResponse = await fetch(
-          `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
-          {
-            method: "POST",
-            headers: {
-              "xi-api-key": env.ELEVENLABS_API_KEY,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              text: text.trim(),
-              model_id: "eleven_v3",
-              language_code: "fa"
-            })
-          }
-        );
+        let ttsResponse;
+        try {
+          ttsResponse = await fetch(
+            `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
+            {
+              method: "POST",
+              headers: {
+                "xi-api-key": env.ELEVENLABS_API_KEY,
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                text: text.trim(),
+                model_id: "eleven_v3",
+                language_code: "fa"
+              }),
+              signal: AbortSignal.timeout(45000)
+            }
+          );
+        } catch (ttsError) {
+          console.error("ElevenLabs TTS request failed:", ttsError);
+          return new Response(
+            JSON.stringify({ error: "سرویس صدا در ۴۵ ثانیه پاسخ نداد. دوباره تلاش کن." }),
+            { status: 504, headers }
+          );
+        }
 
         if (!ttsResponse.ok) {
           const detail = await ttsResponse.text();
           console.error("ElevenLabs TTS error:", ttsResponse.status, detail);
           return new Response(
-            JSON.stringify({ error: "ساخت صدا انجام نشد. کمی بعد دوباره امتحان کن." }),
+            JSON.stringify({ error: `سرویس صدا خطا داد (کد ${ttsResponse.status}).` }),
             { status: 502, headers }
           );
         }
