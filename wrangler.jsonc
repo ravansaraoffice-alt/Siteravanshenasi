@@ -7,6 +7,14 @@
     "binding": "AI"
   },
   "secrets": {
-    "required": ["ELEVENLABS_API_KEY"]
+    "required": [
+      "ELEVENLABS_API_KEY"
+    ]
+  },
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
   }
 }
