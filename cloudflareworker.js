@@ -60,9 +60,8 @@ export default {
         }
 
         const voiceId = "lJPIq7Xs1yPxOPRpdkpA";
-        let ttsResponse;
         try {
-          ttsResponse = await fetch(
+          const ttsResponse = await fetch(
             `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
             {
               method: "POST",
@@ -78,30 +77,33 @@ export default {
               signal: AbortSignal.timeout(45000)
             }
           );
+
+          if (!ttsResponse.ok) {
+            const detail = await ttsResponse.text();
+            console.error("ElevenLabs TTS error:", ttsResponse.status, detail);
+            return new Response(
+              JSON.stringify({ error: `سرویس صدا خطا داد (کد ${ttsResponse.status}).` }),
+              { status: 502, headers }
+            );
+          }
+
+          // Read the complete audio while the timeout signal is still active.
+          const audioData = await ttsResponse.arrayBuffer();
+          const audioHeaders = new Headers(headers);
+          audioHeaders.set("Content-Type", "audio/mpeg");
+          audioHeaders.set("Cache-Control", "no-store");
+          audioHeaders.set("Content-Length", String(audioData.byteLength));
+          return new Response(audioData, {
+            status: 200,
+            headers: audioHeaders
+          });
         } catch (ttsError) {
-          console.error("ElevenLabs TTS request failed:", ttsError);
+          console.error("ElevenLabs TTS request or audio download failed:", ttsError);
           return new Response(
-            JSON.stringify({ error: "سرویس صدا در ۴۵ ثانیه پاسخ نداد. دوباره تلاش کن." }),
+            JSON.stringify({ error: "دریافت صدای کامل نشد یا سرویس در ۴۵ ثانیه پاسخ نداد. دوباره تلاش کن." }),
             { status: 504, headers }
           );
         }
-
-        if (!ttsResponse.ok) {
-          const detail = await ttsResponse.text();
-          console.error("ElevenLabs TTS error:", ttsResponse.status, detail);
-          return new Response(
-            JSON.stringify({ error: `سرویس صدا خطا داد (کد ${ttsResponse.status}).` }),
-            { status: 502, headers }
-          );
-        }
-
-        const audioHeaders = new Headers(headers);
-        audioHeaders.set("Content-Type", "audio/mpeg");
-        audioHeaders.set("Cache-Control", "no-store");
-        return new Response(ttsResponse.body, {
-          status: 200,
-          headers: audioHeaders
-        });
       }
 
       const prompt = body.prompt;
