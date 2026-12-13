@@ -157,3 +157,5 @@ export default {
 // Deployment refresh marker
 
 // Cloudflare watch-path refresh 2026-12-13
+
+// Trigger Cloudflare build after watch-path update
