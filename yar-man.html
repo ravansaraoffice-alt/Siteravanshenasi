@@ -189,17 +189,20 @@ function createSpeakButton(text){
  const button=document.createElement('button');
  button.className='speak-button';
  button.textContent='🔊 پخش صدا';
+ const speechText=String(text || '').trim().slice(0,700);
+ button.title='برای جلوگیری از طولانی شدن ساخت صدا، حداکثر ۷۰۰ نویسه اول خوانده می‌شود.';
  button.onclick=async function(){
   if(button.disabled)return;
   button.disabled=true;
   button.textContent='در حال آماده‌سازی صدا...';
   const controller=new AbortController();
   const timeoutId=setTimeout(()=>controller.abort(),60000);
+  let audioUrl=null;
   try{
    const response=await fetch(API_URL,{
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({action:'tts',text:text}),
+    body:JSON.stringify({action:'tts',text:speechText}),
     signal:controller.signal
    });
    if(!response.ok){
@@ -209,16 +212,16 @@ function createSpeakButton(text){
    }
    const audioBlob=await response.blob();
    if(!audioBlob.size)throw new Error('فایل صوتی خالی دریافت شد.');
-   const audioUrl=URL.createObjectURL(audioBlob);
+   audioUrl=URL.createObjectURL(audioBlob);
    const audio=new Audio(audioUrl);
-   audio.onended=()=>URL.revokeObjectURL(audioUrl);
-   audio.onerror=()=>{URL.revokeObjectURL(audioUrl);};
+   audio.onended=()=>{URL.revokeObjectURL(audioUrl);audioUrl=null;};
+   audio.onerror=()=>{if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=null;};
    await audio.play();
    button.textContent='🔊 پخش دوباره';
   }catch(error){
-   console.error(error);
+   console.error('Yar-Man audio playback error:',error);
    button.textContent='خطا؛ دوباره تلاش کن';
-   alert(error.name==='AbortError'?'ساخت صدا بیش از یک دقیقه طول کشید. دوباره تلاش کن.':(error.message || 'پخش صدا انجام نشد.'));
+   alert(error.name==='AbortError'?'ساخت یا دریافت صدا بیش از یک دقیقه طول کشید. متن کوتاه‌تری را امتحان کن.':(error.message || 'پخش صدا انجام نشد.'));
   }finally{
    clearTimeout(timeoutId);
    button.disabled=false;
