@@ -188,32 +188,16 @@ async function send(){
 function createSpeakButton(text){
  const button=document.createElement('button');
  button.className='speak-button';
- button.textContent='🔊 پخش صدا';
+ button.textContent='🔊 دریافت صدا';
  const speechText=String(text || '').trim().slice(0,120);
- button.title='برای جلوگیری از طولانی شدن ساخت صدا، حداکثر ۱۲۰ نویسه اول خوانده می‌شود.';
- let audio=null;
- let audioUrl=null;
- let readyToPlay=false;
+ let audioControl=null;
  let loading=false;
 
  button.onclick=async function(){
   if(loading)return;
-
-  if(readyToPlay && audio){
-   try{
-    await audio.play();
-    button.textContent='🔊 پخش دوباره';
-   }catch(error){
-    console.error('Yar-Man audio playback error:',error);
-    button.textContent='برای پخش دوباره لمس کن';
-    alert('مرورگر اجازه پخش صدا نداد. دوباره روی دکمه بزن.');
-   }
-   return;
-  }
-
   loading=true;
   button.disabled=true;
-  button.textContent='در حال اتصال به سرویس صدا...';
+  button.textContent='در حال ساخت و دریافت صدا...';
   const controller=new AbortController();
   const timeoutId=setTimeout(()=>controller.abort(),60000);
 
@@ -230,23 +214,27 @@ function createSpeakButton(text){
     throw new Error(message);
    }
 
-   button.textContent='در حال دریافت فایل صوتی...';
    const audioBlob=await response.blob();
    if(!audioBlob.size)throw new Error('فایل صوتی خالی دریافت شد.');
 
-   audioUrl=URL.createObjectURL(audioBlob);
-   audio=new Audio();
-   audio.preload='auto';
-   audio.src=audioUrl;
-   audio.onended=()=>{button.textContent='🔊 پخش دوباره';};
-   audio.onerror=()=>{button.textContent='خطا در پخش؛ دوباره تلاش کن';};
-
-   readyToPlay=true;
-   button.textContent='▶️ فایل آماده است؛ برای شنیدن لمس کن';
+   if(audioControl && audioControl.src){
+    URL.revokeObjectURL(audioControl.src);
+   }
+   audioControl=document.createElement('audio');
+   audioControl.controls=true;
+   audioControl.preload='metadata';
+   audioControl.playsInline=true;
+   audioControl.style.display='block';
+   audioControl.style.width='100%';
+   audioControl.style.marginTop='10px';
+   audioControl.src=URL.createObjectURL(audioBlob);
+   audioControl.onended=()=>{button.textContent='🔊 پخش دوباره';};
+   button.insertAdjacentElement('afterend',audioControl);
+   button.textContent='صدا آماده شد؛ از دکمه پخش پایین استفاده کن';
   }catch(error){
-   console.error('Yar-Man audio preparation error:',error);
+   console.error('Yar-Man TTS error:',error);
    button.textContent='خطا؛ دوباره تلاش کن';
-   alert(error.name==='AbortError'?'ساخت یا دریافت صدا بیش از یک دقیقه طول کشید. دوباره تلاش کن.':(error.message || 'دریافت صدا انجام نشد.'));
+   alert(error.name==='AbortError'?'دریافت صدا بیش از یک دقیقه طول کشید.':(error.message || 'دریافت صدا انجام نشد.'));
   }finally{
    clearTimeout(timeoutId);
    loading=false;
