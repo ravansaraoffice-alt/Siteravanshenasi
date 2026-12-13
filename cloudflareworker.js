@@ -125,7 +125,7 @@ export default {
             timeoutId = setTimeout(() => {
               controller.abort();
               reject(new Error("CILLA_TTS_TIMEOUT"));
-            }, 45000);
+            }, 75000);
           });
 
           const { audioBytes, contentType } = await Promise.race([operation, timeout]);
