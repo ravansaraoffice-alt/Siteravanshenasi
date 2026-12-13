@@ -141,15 +141,16 @@ export default {
           return new Response(audioBytes, { status: 200, headers: audioHeaders });
         } catch (ttsError) {
           clearTimeout(ttsTimeoutId);
-          console.error("ElevenLabs TTS request or audio download failed:", ttsError);
-          const isTimeout = String(ttsError).includes("TTS_HARD_TIMEOUT_30000");
+          const detail = String(ttsError && ttsError.message ? ttsError.message : ttsError).slice(0, 240);
+          console.error("ElevenLabs TTS request or audio download failed:", detail);
+          const isTimeout = detail.includes("TTS_HARD_TIMEOUT_30000") || (ttsController.signal.aborted);
           return new Response(
             JSON.stringify({
               error: isTimeout
                 ? "سرویس صدا در ۳۰ ثانیه پاسخ کامل نداد؛ دوباره تلاش کن."
-                : "ارتباط با سرویس صدا ناموفق بود؛ دوباره تلاش کن."
+                : "خطای ارتباط با ElevenLabs: " + detail
             }),
-            { status: 504, headers }
+            { status: isTimeout ? 504 : 502, headers }
           );
         }
       }
