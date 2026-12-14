@@ -372,7 +372,12 @@ async function toggleVoice(){
     const spoken=String(data.text || '').trim();
     if(!spoken) throw new Error('صدای واضحی دریافت نشد؛ دوباره امتحان کن.');
     document.getElementById('question').value=spoken;
-    status.textContent='متن تشخیص‌داده‌شده را بررسی کن؛ اگر درست بود، دکمهٔ ارسال را بزن.';
+    const diag=data.diagnostic || {};
+    const lang=diag.detected_language ? ' | زبان: '+diag.detected_language : '';
+    const confidence=typeof diag.language_probability==='number' ? ' | اطمینان زبان: '+Math.round(diag.language_probability*100)+'٪' : '';
+    const duration=typeof diag.audio_duration_seconds==='number' ? ' | مدت صدا: '+diag.audio_duration_seconds.toFixed(1)+' ثانیه' : '';
+    const afterVad=typeof diag.duration_after_vad_seconds==='number' ? ' | پس از حذف سکوت: '+diag.duration_after_vad_seconds.toFixed(1)+' ثانیه' : '';
+    status.textContent='متن را بررسی کن؛ اگر درست بود ارسال کن.'+lang+confidence+duration+afterVad;
     document.getElementById('question').focus();
    }catch(error){
     status.textContent=error.message || 'تبدیل صدا انجام نشد؛ دوباره تلاش کن.';
