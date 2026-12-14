@@ -90,7 +90,8 @@ export default {
           const result = await env.AI.run("@cf/openai/whisper-large-v3-turbo", {
             audio: audioBase64,
             task: "transcribe",
-            language: "fa"
+            language: "fa",
+            initial_prompt: "گفتگوی روزمره به زبان فارسی ایران است. کلمات را دقیق و به خط فارسی بنویس. عبارت‌های رایج مانند سلام، حالت خوبه، خوبی، چه خبر و ممنون را درست تشخیص بده."
           });
           const transcript = typeof result.text === "string" ? result.text.trim() : "";
           if (!transcript) throw new Error("Empty transcription");
