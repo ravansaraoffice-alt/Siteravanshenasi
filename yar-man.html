@@ -139,7 +139,21 @@ button:disabled{opacity:.6}
 <script>
 const API_URL = "https://little-sun-d077.ravansaraoffice.workers.dev";
 
+// iPhone Safari/Chrome require audio playback to be unlocked during a user gesture.
+let yarManAudioContext = null;
+function unlockYarManAudio(){
+ try{
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if(!AudioContextClass) return;
+  if(!yarManAudioContext) yarManAudioContext = new AudioContextClass();
+  if(yarManAudioContext.state === 'suspended'){
+   yarManAudioContext.resume().catch(()=>{});
+  }
+ }catch(error){ console.warn('Audio unlock unavailable:', error); }
+}
+
 async function send(voiceMode=false){
+ unlockYarManAudio();
  const input=document.getElementById('question');
  const box=document.getElementById('messages');
  const button=document.getElementById('sendButton');
@@ -235,6 +249,24 @@ function createSpeakButton(text){
 
    const audioBlob=await response.blob();
    if(!audioBlob.size)throw new Error('فایل صوتی خالی دریافت شد.');
+
+   // Use the AudioContext unlocked by the Send button gesture for reliable iPhone playback.
+   if(yarManAudioContext){
+    try{
+     if(yarManAudioContext.state === 'suspended') await yarManAudioContext.resume();
+     const bytes=await audioBlob.arrayBuffer();
+     const audioBuffer=await yarManAudioContext.decodeAudioData(bytes.slice(0));
+     const source=yarManAudioContext.createBufferSource();
+     source.buffer=audioBuffer;
+     source.connect(yarManAudioContext.destination);
+     source.onended=()=>{button.textContent='🔊 پخش دوباره';};
+     source.start(0);
+     button.textContent='در حال پخش صدای مانا...';
+     return;
+    }catch(audioError){
+     console.warn('Web Audio playback failed; falling back to audio element:',audioError);
+    }
+   }
 
    if(audioControl && audioControl.src){
     URL.revokeObjectURL(audioControl.src);
