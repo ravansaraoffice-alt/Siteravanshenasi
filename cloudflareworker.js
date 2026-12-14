@@ -80,8 +80,17 @@ export default {
           return new Response(JSON.stringify({ error: "حجم صدای ضبط‌شده نامعتبر است." }), { status: 400, headers });
         }
         try {
-          const result = await env.AI.run("@cf/openai/whisper", {
-            audio: [...new Uint8Array(audioBuffer)]
+          const bytes = new Uint8Array(audioBuffer);
+          let binary = "";
+          const chunkSize = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunkSize) {
+            binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+          }
+          const audioBase64 = btoa(binary);
+          const result = await env.AI.run("@cf/openai/whisper-large-v3-turbo", {
+            audio: audioBase64,
+            task: "transcribe",
+            language: "fa"
           });
           const transcript = typeof result.text === "string" ? result.text.trim() : "";
           if (!transcript) throw new Error("Empty transcription");
