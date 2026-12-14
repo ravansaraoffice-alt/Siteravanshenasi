@@ -336,8 +336,8 @@ async function toggleVoice(){
     const spoken=String(data.text || '').trim();
     if(!spoken) throw new Error('صدای واضحی دریافت نشد؛ دوباره امتحان کن.');
     document.getElementById('question').value=spoken;
-    status.textContent='صدایت دریافت شد؛ یار من پاسخ می‌دهد...';
-    send(true);
+    status.textContent='متن تشخیص‌داده‌شده را بررسی کن؛ اگر درست بود، دکمهٔ ارسال را بزن.';
+    document.getElementById('question').focus();
    }catch(error){
     status.textContent=error.message || 'تبدیل صدا انجام نشد؛ دوباره تلاش کن.';
    }
