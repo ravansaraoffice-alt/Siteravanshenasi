@@ -88,6 +88,7 @@ export default {
           const form = new FormData();
           form.append("file", audioBlob, "yar-man-audio.wav");
           form.append("model", "ditfa/fa-stt-v1");
+          form.append("language", "fa");
           form.append("response_format", "json");
 
           const response = await fetch("https://gateway.ditfa.com/v1/audio/transcriptions", {
