@@ -178,7 +178,7 @@ async function send(voiceMode=false){
   waiting.textContent=reply;
   const speakButton=createSpeakButton(reply);
   waiting.appendChild(speakButton);
-  if(voiceMode) speakButton.click();
+  speakButton.click();
  }catch(error){
   console.error(error);
   waiting.textContent='ارتباط با هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کن.';
