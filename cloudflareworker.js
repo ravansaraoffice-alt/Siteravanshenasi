@@ -79,45 +79,61 @@ export default {
         if (!audioBuffer.byteLength || audioBuffer.byteLength > 10 * 1024 * 1024) {
           return new Response(JSON.stringify({ error: "حجم صدای ضبط‌شده نامعتبر است." }), { status: 400, headers });
         }
+        if (!env.DITFA_API_KEY) {
+          return new Response(JSON.stringify({ error: "کلید Ditfa در سرور تنظیم نشده است." }), { status: 503, headers });
+        }
+
         try {
-          const bytes = new Uint8Array(audioBuffer);
-          let binary = "";
-          const chunkSize = 0x8000;
-          for (let i = 0; i < bytes.length; i += chunkSize) {
-            binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-          }
-          const audioBase64 = btoa(binary);
-          const result = await env.AI.run("@cf/openai/whisper-large-v3-turbo", {
-            audio: audioBase64,
-            task: "transcribe",
-            language: "fa",
-            vad_filter: true,
-            beam_size: 5,
-            condition_on_previous_text: false,
-            initial_prompt: "این فایل گفتگوی کوتاه روزمره با زبان فارسی معیار ایران است. فقط همان کلماتی را که واقعاً شنیده می‌شوند، به خط فارسی بنویس. حدس نزن و کلمه یا جمله اضافه نکن."
+          const audioBlob = new Blob([audioBuffer], { type: incomingType });
+          const form = new FormData();
+          form.append("file", audioBlob, "yar-man-audio.wav");
+          form.append("model", "ditfa/fa-stt-v1");
+          form.append("response_format", "json");
+
+          const response = await fetch("https://gateway.ditfa.com/v1/audio/transcriptions", {
+            method: "POST",
+            headers: {
+              "Authorization": "Bearer " + env.DITFA_API_KEY
+            },
+            body: form,
+            signal: AbortSignal.timeout(60000)
           });
+
+          const responseText = await response.text();
+          if (!response.ok) {
+            console.error("Ditfa STT error:", response.status, responseText.slice(0, 500));
+            return new Response(JSON.stringify({
+              error: response.status === 401
+                ? "کلید اتصال Ditfa معتبر نیست."
+                : response.status === 429
+                  ? "سهمیه رایگان یا محدودیت درخواست Ditfa فعلاً تمام شده است."
+                  : "سرویس تشخیص گفتار Ditfa پاسخ مناسبی نداد.",
+              provider: "Ditfa",
+              status: response.status
+            }), { status: 502, headers });
+          }
+
+          let result;
+          try {
+            result = JSON.parse(responseText);
+          } catch {
+            result = { text: responseText };
+          }
           const transcript = typeof result.text === "string" ? result.text.trim() : "";
-          if (!transcript) throw new Error("Empty transcription");
-          const info = result.transcription_info || {};
-          const segments = Array.isArray(result.segments) ? result.segments : [];
-          const diagnostic = {
-            detected_language: info.language || null,
-            language_probability: typeof info.language_probability === "number" ? info.language_probability : null,
-            audio_duration_seconds: typeof info.duration === "number" ? info.duration : null,
-            duration_after_vad_seconds: typeof info.duration_after_vad === "number" ? info.duration_after_vad : null,
-            word_count: typeof result.word_count === "number" ? result.word_count : null,
-            segment_count: segments.length,
-            average_log_probability: segments.length && typeof segments[0].avg_logprob === "number"
-              ? segments.reduce((sum, item) => sum + (typeof item.avg_logprob === "number" ? item.avg_logprob : 0), 0) / segments.length
-              : null,
-            no_speech_probability: segments.length && typeof segments[0].no_speech_prob === "number"
-              ? segments.reduce((sum, item) => sum + (typeof item.no_speech_prob === "number" ? item.no_speech_prob : 0), 0) / segments.length
-              : null
-          };
-          return new Response(JSON.stringify({ text: transcript, diagnostic }), { headers });
+          if (!transcript) {
+            console.error("Ditfa STT empty response:", responseText.slice(0, 500));
+            throw new Error("Ditfa returned an empty transcript");
+          }
+
+          return new Response(JSON.stringify({
+            text: transcript,
+            diagnostic: { provider: "Ditfa", model: "ditfa/fa-stt-v1" }
+          }), { headers });
         } catch (error) {
-          console.error("Whisper transcription failed:", String(error));
-          return new Response(JSON.stringify({ error: "تبدیل صدای شما به متن انجام نشد؛ دوباره امتحان کن." }), { status: 502, headers });
+          console.error("Ditfa transcription failed:", String(error));
+          return new Response(JSON.stringify({
+            error: "ارتباط با سرویس تشخیص گفتار Ditfa ناموفق بود؛ دوباره تلاش کن."
+          }), { status: 502, headers });
         }
       }
 
