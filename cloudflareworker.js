@@ -91,7 +91,10 @@ export default {
             audio: audioBase64,
             task: "transcribe",
             language: "fa",
-            initial_prompt: "گفتگوی روزمره به زبان فارسی ایران است. کلمات را دقیق و به خط فارسی بنویس. عبارت‌های رایج مانند سلام، حالت خوبه، خوبی، چه خبر و ممنون را درست تشخیص بده."
+            vad_filter: true,
+            beam_size: 5,
+            condition_on_previous_text: false,
+            initial_prompt: "این فایل گفتگوی کوتاه روزمره با زبان فارسی معیار ایران است. فقط همان کلماتی را که واقعاً شنیده می‌شوند، به خط فارسی بنویس. حدس نزن و کلمه یا جمله اضافه نکن."
           });
           const transcript = typeof result.text === "string" ? result.text.trim() : "";
           if (!transcript) throw new Error("Empty transcription");
