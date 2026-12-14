@@ -328,7 +328,7 @@ async function toggleVoice(){
    try{
     const response=await fetch(API_URL,{
      method:'POST',
-     headers:{'Content-Type':audioBlob.type || 'audio/mp4','X-Voice-Action':'transcribe'},
+     headers:{'Content-Type':audioBlob.type || 'audio/mp4'},
      body:audioBlob
     });
     const data=await response.json();
