@@ -98,7 +98,23 @@ export default {
           });
           const transcript = typeof result.text === "string" ? result.text.trim() : "";
           if (!transcript) throw new Error("Empty transcription");
-          return new Response(JSON.stringify({ text: transcript }), { headers });
+          const info = result.transcription_info || {};
+          const segments = Array.isArray(result.segments) ? result.segments : [];
+          const diagnostic = {
+            detected_language: info.language || null,
+            language_probability: typeof info.language_probability === "number" ? info.language_probability : null,
+            audio_duration_seconds: typeof info.duration === "number" ? info.duration : null,
+            duration_after_vad_seconds: typeof info.duration_after_vad === "number" ? info.duration_after_vad : null,
+            word_count: typeof result.word_count === "number" ? result.word_count : null,
+            segment_count: segments.length,
+            average_log_probability: segments.length && typeof segments[0].avg_logprob === "number"
+              ? segments.reduce((sum, item) => sum + (typeof item.avg_logprob === "number" ? item.avg_logprob : 0), 0) / segments.length
+              : null,
+            no_speech_probability: segments.length && typeof segments[0].no_speech_prob === "number"
+              ? segments.reduce((sum, item) => sum + (typeof item.no_speech_prob === "number" ? item.no_speech_prob : 0), 0) / segments.length
+              : null
+          };
+          return new Response(JSON.stringify({ text: transcript, diagnostic }), { headers });
         } catch (error) {
           console.error("Whisper transcription failed:", String(error));
           return new Response(JSON.stringify({ error: "تبدیل صدای شما به متن انجام نشد؛ دوباره امتحان کن." }), { status: 502, headers });
