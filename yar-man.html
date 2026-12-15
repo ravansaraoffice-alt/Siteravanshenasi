@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -7,447 +6,154 @@
 <title>یار من | دستیار هوشمند</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:18px 12px;
- font-family:Tahoma,sans-serif;
- background:#0b1120;color:#f8fafc;
-}
+body{margin:0;padding:18px 12px;font-family:Tahoma,sans-serif;background:#0b1120;color:#f8fafc}
 .app{max-width:480px;margin:auto}
-header{
- background:linear-gradient(135deg,#172554,#312e81);
- padding:24px 18px;border-radius:20px;
- margin-bottom:18px;
-}
+header{background:linear-gradient(135deg,#172554,#312e81);padding:24px 18px;border-radius:20px;margin-bottom:18px}
 h1{font-size:25px;margin:0 0 10px}
 header p{color:#cbd5e1;font-size:13px;line-height:2}
 .status{color:#86efac;font-size:12px}
+.mana-section{background:#172033;border:1px solid #263449;border-radius:18px;padding:15px;margin-bottom:20px;text-align:center}
+.mana-section h2{margin:0 0 12px;text-align:right}
+.mana-video{display:block;width:min(100%,240px);aspect-ratio:9/16;margin:0 auto;border:0;border-radius:14px;background:#000}
+.mana-caption{font-size:12px;color:#cbd5e1;line-height:2;margin:10px 0 0}
 h2{font-size:16px;margin:22px 4px 12px}
-.grid{
- display:grid;grid-template-columns:1fr 1fr;
- gap:10px;
-}
-.card{
- background:#172033;border:1px solid #263449;
- border-radius:15px;padding:17px 12px;
- min-height:90px;
-}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#172033;border:1px solid #263449;border-radius:15px;padding:17px 12px;min-height:90px}
 .card strong{display:block;font-size:14px;margin-bottom:9px}
 .card span{font-size:12px;color:#94a3b8}
-.chat{
- background:#172033;border:1px solid #263449;
- border-radius:18px;padding:15px;
-}
-#messages{
- min-height:90px;max-height:300px;
- overflow-y:auto;font-size:13px;line-height:2;
-}
+.chat{background:#172033;border:1px solid #263449;border-radius:18px;padding:15px}
+#messages{min-height:90px;max-height:300px;overflow-y:auto;font-size:13px;line-height:2}
 .msg{padding:10px;margin:8px 0;border-radius:12px;white-space:pre-wrap}
 .bot{background:#263449}
 .user{background:#312e81;text-align:left}
 .inputrow{display:flex;gap:8px;margin-top:12px}
-input{
- flex:1;min-width:0;background:#0b1120;
- color:white;border:1px solid #475569;
- border-radius:12px;padding:13px;
- font-family:Tahoma;
-}
-button{
- background:#6366f1;color:white;border:0;
- border-radius:12px;padding:12px 16px;
- font-family:Tahoma;cursor:pointer;
-}
+input{flex:1;min-width:0;background:#0b1120;color:white;border:1px solid #475569;border-radius:12px;padding:13px;font-family:Tahoma}
+button{background:#6366f1;color:white;border:0;border-radius:12px;padding:12px 16px;font-family:Tahoma;cursor:pointer}
 button:disabled{opacity:.6}
-.speak-button{
- display:inline-block;margin-top:9px;padding:8px 12px;
- background:#334155;color:#e2e8f0;border:1px solid #475569;
- border-radius:10px;font-size:12px;
-}
+.speak-button{display:inline-block;margin-top:9px;padding:8px 12px;background:#334155;color:#e2e8f0;border:1px solid #475569;border-radius:10px;font-size:12px}
 .speak-button:disabled{opacity:.6}
-
-.note{
- color:#94a3b8;font-size:11px;
- line-height:2;margin-top:20px;text-align:center;
-}
+.note{color:#94a3b8;font-size:11px;line-height:2;margin-top:20px;text-align:center}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <h1>🌟 یار من</h1>
- <p>دستیار هوشمند و همراه روزانهٔ شما</p>
- <div class="status">● آمادهٔ همراهی با شما</div>
+<h1>🌟 یار من</h1>
+<p>دستیار هوشمند و همراه روزانهٔ شما</p>
+<div class="status">● آمادهٔ همراهی با شما</div>
 </header>
+
+<section class="mana-section">
+<h2>🌷 مانا</h2>
+<iframe class="mana-video" src="https://www.youtube.com/embed/QjKhilV4opU?playsinline=1&rel=0" title="ویدیوی خوش‌آمدگویی مانا" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+<p class="mana-caption">سلام، من مانا هستم. خوشحالم که اینجام تا باهات صحبت کنم.</p>
+</section>
 
 <h2>دسترسی سریع</h2>
 <div class="grid">
- <div class="card" onclick="quick('گفتگو با هوش مصنوعی')">
-  <strong>🤖 دستیار هوشمند</strong>
-  <span>گفتگو و پاسخ به پرسش‌ها</span>
- </div>
- <div class="card" onclick="quick('اخبار ایران')">
-  <strong>📰 اخبار ایران</strong>
-  <span>خبرهای روز</span>
- </div>
- <div class="card" onclick="quick('قیمت دلار و طلا')">
-  <strong>💵 دلار و طلا</strong>
-  <span>قیمت‌های روز بازار</span>
- </div>
- <div class="card" onclick="quick('آب و هوای تهران و کرج')">
-  <strong>🌤 هواشناسی</strong>
-  <span>تهران و کرج</span>
- </div>
- <div class="card" onclick="quick('تبدیل ارز و ماشین حساب')">
-  <strong>🧮 ماشین حساب</strong>
-  <span>محاسبات و تبدیل ارز</span>
- </div>
- <div class="card" onclick="quick('مدیریت کارهای روزانه')">
-  <strong>📋 کارهای من</strong>
-  <span>برنامه‌ریزی و یادآوری</span>
- </div>
- <div class="card" onclick="quick('آموزش هوش مصنوعی')">
-  <strong>🎓 آموزش</strong>
-  <span>یادگیری قدم به قدم</span>
- </div>
- <div class="card" onclick="quick('ایده پردازی و تولید محتوا')">
-  <strong>🎬 تولید محتوا</strong>
-  <span>ایده و نوشتن متن</span>
- </div>
+<div class="card" onclick="quick('گفتگو با هوش مصنوعی')"><strong>🤖 دستیار هوشمند</strong><span>گفتگو و پاسخ به پرسش‌ها</span></div>
+<div class="card" onclick="quick('اخبار ایران')"><strong>📰 اخبار ایران</strong><span>خبرهای روز</span></div>
+<div class="card" onclick="quick('قیمت دلار و طلا')"><strong>💵 دلار و طلا</strong><span>قیمت‌های روز بازار</span></div>
+<div class="card" onclick="quick('آب و هوای تهران و کرج')"><strong>🌤 هواشناسی</strong><span>تهران و کرج</span></div>
+<div class="card" onclick="quick('تبدیل ارز و ماشین حساب')"><strong>🧮 ماشین حساب</strong><span>محاسبات و تبدیل ارز</span></div>
+<div class="card" onclick="quick('مدیریت کارهای روزانه')"><strong>📋 کارهای من</strong><span>برنامه‌ریزی و یادآوری</span></div>
+<div class="card" onclick="quick('آموزش هوش مصنوعی')"><strong>🎓 آموزش</strong><span>یادگیری قدم به قدم</span></div>
+<div class="card" onclick="quick('ایده پردازی و تولید محتوا')"><strong>🎬 تولید محتوا</strong><span>ایده و نوشتن متن</span></div>
 </div>
 
 <h2>گفتگو با یار من</h2>
 <div class="chat">
- <div id="messages">
-  <div class="msg bot">
-   سلام! من یار من هستم 🌱
-   دوست داری امروز در چه کاری کمکت کنم؟
-  </div>
- </div>
- <div class="inputrow">
-  <input id="question" placeholder="اینجا بنویس یا با میکروفون صحبت کن...">
-  <button id="sendButton" onclick="send()">ارسال</button>
-  <button id="micButton" type="button" onclick="toggleVoice()" aria-label="شروع صحبت">🎙️</button>
- </div>
- <div id="voiceStatus" style="font-size:11px;color:#a5b4fc;margin-top:9px;text-align:center">برای صحبت، میکروفون را بزن</div>
+<div id="messages"><div class="msg bot">سلام! من یار من هستم 🌱
+دوست داری امروز در چه کاری کمکت کنم؟</div></div>
+<div class="inputrow">
+<input id="question" placeholder="اینجا بنویس یا با میکروفون صحبت کن...">
+<button id="sendButton" onclick="send()">ارسال</button>
+<button id="micButton" type="button" onclick="toggleVoice()" aria-label="شروع صحبت">🎙️</button>
 </div>
-
-<div class="note">
- یار من؛ همراه هوشمند شما<br>
- نسخهٔ اولیه
+<div id="voiceStatus" style="font-size:11px;color:#a5b4fc;margin-top:9px;text-align:center">برای صحبت، میکروفون را بزن</div>
 </div>
+<div class="note">یار من؛ همراه هوشمند شما<br>نسخهٔ اولیه</div>
 </div>
 
 <script>
 const API_URL = "https://little-sun-d077.ravansaraoffice.workers.dev";
-
-// iPhone Safari/Chrome require audio playback to be unlocked during a user gesture.
 let yarManAudioContext = null;
 function unlockYarManAudio(){
- try{
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if(!AudioContextClass) return;
-  if(!yarManAudioContext) yarManAudioContext = new AudioContextClass();
-  if(yarManAudioContext.state === 'suspended'){
-   yarManAudioContext.resume().catch(()=>{});
-  }
- }catch(error){ console.warn('Audio unlock unavailable:', error); }
+ try{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;if(!yarManAudioContext)yarManAudioContext=new AudioContextClass();if(yarManAudioContext.state==='suspended')yarManAudioContext.resume().catch(()=>{});}catch(error){console.warn('Audio unlock unavailable:',error);}
 }
-
-async function send(voiceMode=false){
+async function send(){
  unlockYarManAudio();
- const input=document.getElementById('question');
- const box=document.getElementById('messages');
- const button=document.getElementById('sendButton');
- const value=input.value.trim();
-
- if(!value || button.disabled)return;
-
- const userMsg=document.createElement('div');
- userMsg.className='msg user';
- userMsg.textContent=value;
- box.appendChild(userMsg);
-
- input.value='';
- button.disabled=true;
-
- const waiting=document.createElement('div');
- waiting.className='msg bot';
- waiting.textContent='یار من در حال فکر کردن است...';
- box.appendChild(waiting);
- box.scrollTop=box.scrollHeight;
-
+ const input=document.getElementById('question'),box=document.getElementById('messages'),button=document.getElementById('sendButton'),value=input.value.trim();
+ if(!value||button.disabled)return;
+ const userMsg=document.createElement('div');userMsg.className='msg user';userMsg.textContent=value;box.appendChild(userMsg);
+ input.value='';button.disabled=true;
+ const waiting=document.createElement('div');waiting.className='msg bot';waiting.textContent='یار من در حال فکر کردن است...';box.appendChild(waiting);box.scrollTop=box.scrollHeight;
  try{
-  const response=await fetch(API_URL,{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({prompt:value})
-  });
-
-  const data=await response.json();
-
-  if(!response.ok){
-   throw new Error(data.error || 'ارتباط با سرور برقرار نشد.');
-  }
-
-  const reply=data.reply || 'پاسخی دریافت نشد.';
-  waiting.textContent=reply;
-  const speakButton=createSpeakButton(reply);
-  waiting.appendChild(speakButton);
-  speakButton.click();
- }catch(error){
-  console.error(error);
-  waiting.textContent='ارتباط با هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کن.';
- }
-
- button.disabled=false;
- box.scrollTop=box.scrollHeight;
- input.focus();
+  const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:value})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'ارتباط با سرور برقرار نشد.');
+  const reply=data.reply||'پاسخی دریافت نشد.';waiting.textContent=reply;const speakButton=createSpeakButton(reply);waiting.appendChild(speakButton);speakButton.click();
+ }catch(error){console.error(error);waiting.textContent='ارتباط با هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کن.';}
+ button.disabled=false;box.scrollTop=box.scrollHeight;input.focus();
 }
-
 function createSpeakButton(text){
- const button=document.createElement('button');
- button.className='speak-button';
- button.textContent='🔊 دریافت صدا';
- const fullSpeechText=String(text || '').trim();
- let speechText=fullSpeechText.slice(0,500);
- if(fullSpeechText.length>500){
-  const punctuation=Math.max(speechText.lastIndexOf('؟'),speechText.lastIndexOf('!'),speechText.lastIndexOf('؛'),speechText.lastIndexOf('.'),speechText.lastIndexOf('،'));
-  if(punctuation>250)speechText=speechText.slice(0,punctuation+1);
- }
- let audioControl=null;
- let loading=false;
-
+ const button=document.createElement('button');button.className='speak-button';button.textContent='🔊 دریافت صدا';
+ const fullSpeechText=String(text||'').trim();let speechText=fullSpeechText.slice(0,500);
+ if(fullSpeechText.length>500){const punctuation=Math.max(speechText.lastIndexOf('؟'),speechText.lastIndexOf('!'),speechText.lastIndexOf('؛'),speechText.lastIndexOf('.'),speechText.lastIndexOf('،'));if(punctuation>250)speechText=speechText.slice(0,punctuation+1);}
+ let audioControl=null,loading=false;
  button.onclick=async function(){
-  if(loading)return;
-  loading=true;
-  button.disabled=true;
-  button.textContent='در حال ساخت و دریافت صدا...';
-  const controller=new AbortController();
-  const timeoutId=setTimeout(()=>controller.abort(),80000);
-
+  if(loading)return;loading=true;button.disabled=true;button.textContent='در حال ساخت و دریافت صدا...';
+  const controller=new AbortController(),timeoutId=setTimeout(()=>controller.abort(),80000);
   try{
-   const response=await fetch(API_URL,{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({action:'tts',text:speechText}),
-    signal:controller.signal
-   });
-   if(!response.ok){
-    let detail='';
-    try{
-     const raw=await response.text();
-     try{const data=JSON.parse(raw);detail=data.error||raw;}
-     catch(e){detail=raw;}
-    }catch(e){}
-    throw new Error('خطای سرور ('+response.status+'): '+(detail||'ساخت صدا انجام نشد.'));
-   }
-
-   const contentType=response.headers.get('content-type')||'';
-   if(!contentType.includes('audio')){
-    const detail=await response.text().catch(()=> '');
-    throw new Error('پاسخ سرور فایل صوتی نیست: '+detail.slice(0,180));
-   }
-
-   const audioBlob=await response.blob();
-   if(!audioBlob.size)throw new Error('فایل صوتی خالی دریافت شد.');
-
-   // Use the AudioContext unlocked by the Send button gesture for reliable iPhone playback.
-   if(yarManAudioContext){
-    try{
-     if(yarManAudioContext.state === 'suspended') await yarManAudioContext.resume();
-     const bytes=await audioBlob.arrayBuffer();
-     const audioBuffer=await yarManAudioContext.decodeAudioData(bytes.slice(0));
-     const source=yarManAudioContext.createBufferSource();
-     source.buffer=audioBuffer;
-     source.connect(yarManAudioContext.destination);
-     source.onended=()=>{button.textContent='🔊 پخش دوباره';};
-     source.start(0);
-     button.textContent='در حال پخش صدای مانا...';
-     return;
-    }catch(audioError){
-     console.warn('Web Audio playback failed; falling back to audio element:',audioError);
-    }
-   }
-
-   if(audioControl && audioControl.src){
-    URL.revokeObjectURL(audioControl.src);
-   }
-   audioControl=document.createElement('audio');
-   audioControl.controls=true;
-   audioControl.preload='auto';
-   audioControl.playsInline=true;
-   audioControl.setAttribute('playsinline','');
-   audioControl.style.display='block';
-   audioControl.style.width='100%';
-   audioControl.style.marginTop='10px';
-   button.insertAdjacentElement('afterend',audioControl);
-   audioControl.src=URL.createObjectURL(audioBlob);
-   audioControl.load();
-   audioControl.onended=()=>{button.textContent='🔊 پخش دوباره';};
-   button.textContent='صدا آماده شد';
-   const playAttempt=audioControl.play();
-   if(playAttempt && typeof playAttempt.catch==='function'){
-    playAttempt.catch(()=>{button.textContent='برای شنیدن پاسخ، پخش را بزن';});
-   }
-  }catch(error){
-   console.error('Yar-Man TTS error:',error);
-   button.textContent='خطا؛ دوباره تلاش کن';
-   alert(error.name==='AbortError'?'دریافت صدا بیش از ۴۰ ثانیه طول کشید.':(error.message || 'دریافت صدا انجام نشد.'));
-  }finally{
-   clearTimeout(timeoutId);
-   loading=false;
-   button.disabled=false;
-  }
+   const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'tts',text:speechText}),signal:controller.signal});
+   if(!response.ok){let detail='';try{const raw=await response.text();try{const data=JSON.parse(raw);detail=data.error||raw;}catch(e){detail=raw;}}catch(e){}throw new Error('خطای سرور ('+response.status+'): '+(detail||'ساخت صدا انجام نشد.'));}
+   const contentType=response.headers.get('content-type')||'';if(!contentType.includes('audio'))throw new Error('پاسخ سرور فایل صوتی نیست: '+(await response.text()).slice(0,180));
+   const audioBlob=await response.blob();if(!audioBlob.size)throw new Error('فایل صوتی خالی دریافت شد.');
+   if(yarManAudioContext){try{if(yarManAudioContext.state==='suspended')await yarManAudioContext.resume();const bytes=await audioBlob.arrayBuffer(),audioBuffer=await yarManAudioContext.decodeAudioData(bytes.slice(0)),source=yarManAudioContext.createBufferSource();source.buffer=audioBuffer;source.connect(yarManAudioContext.destination);source.onended=()=>{button.textContent='🔊 پخش دوباره';};source.start(0);button.textContent='در حال پخش صدای مانا...';return;}catch(audioError){console.warn('Web Audio playback failed:',audioError);}}
+   if(audioControl&&audioControl.src)URL.revokeObjectURL(audioControl.src);
+   audioControl=document.createElement('audio');audioControl.controls=true;audioControl.preload='auto';audioControl.playsInline=true;audioControl.setAttribute('playsinline','');audioControl.style.display='block';audioControl.style.width='100%';audioControl.style.marginTop='10px';button.insertAdjacentElement('afterend',audioControl);audioControl.src=URL.createObjectURL(audioBlob);audioControl.load();audioControl.onended=()=>{button.textContent='🔊 پخش دوباره';};button.textContent='صدا آماده شد';
+   const playAttempt=audioControl.play();if(playAttempt&&typeof playAttempt.catch==='function')playAttempt.catch(()=>{button.textContent='برای شنیدن پاسخ، پخش را بزن';});
+  }catch(error){console.error('Yar-Man TTS error:',error);button.textContent='خطا؛ دوباره تلاش کن';alert(error.name==='AbortError'?'دریافت صدا بیش از ۴۰ ثانیه طول کشید.':(error.message||'دریافت صدا انجام نشد.'));}
+  finally{clearTimeout(timeoutId);loading=false;button.disabled=false;}
  };
  return button;
 }
-
-
-let mediaRecorder=null;
-let recordedChunks=[];
-let voiceIsListening=false;
-let activeMicStream=null;
-
+let mediaRecorder=null,recordedChunks=[],voiceIsListening=false,activeMicStream=null;
 async function toggleVoice(){
- const status=document.getElementById('voiceStatus');
- const mic=document.getElementById('micButton');
-
- if(voiceIsListening){
-  voiceIsListening=false;
-  mic.disabled=true;
-  mic.textContent='⌛';
-  status.textContent='در حال آماده‌سازی صدایت...';
-  try{
-   if(mediaRecorder && mediaRecorder.state!=='inactive') mediaRecorder.stop();
-  }catch(error){
-   status.textContent='پایان ضبط انجام نشد؛ دوباره امتحان کن.';
-   mic.disabled=false;
-   mic.textContent='🎙️';
-   return;
-  }
-  return;
- }
-
- if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
-  status.textContent='ضبط صدا در این مرورگر در دسترس نیست. سایت را در Chrome یا Safari به‌روز باز کن.';
-  return;
- }
-
+ const status=document.getElementById('voiceStatus'),mic=document.getElementById('micButton');
+ if(voiceIsListening){voiceIsListening=false;mic.disabled=true;mic.textContent='⌛';status.textContent='در حال آماده‌سازی صدایت...';try{if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();}catch(error){status.textContent='پایان ضبط انجام نشد؛ دوباره امتحان کن.';mic.disabled=false;mic.textContent='🎙️';}return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){status.textContent='ضبط صدا در این مرورگر در دسترس نیست. سایت را در Chrome یا Safari به‌روز باز کن.';return;}
  try{
-  activeMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
-  recordedChunks=[];
-  let options={};
-  if(MediaRecorder.isTypeSupported('audio/mp4')) options.mimeType='audio/mp4';
-  else if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) options.mimeType='audio/webm;codecs=opus';
-  else if(MediaRecorder.isTypeSupported('audio/webm')) options.mimeType='audio/webm';
-
+  activeMicStream=await navigator.mediaDevices.getUserMedia({audio:true});recordedChunks=[];let options={};
+  if(MediaRecorder.isTypeSupported('audio/mp4'))options.mimeType='audio/mp4';else if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus'))options.mimeType='audio/webm;codecs=opus';else if(MediaRecorder.isTypeSupported('audio/webm'))options.mimeType='audio/webm';
   mediaRecorder=new MediaRecorder(activeMicStream,options);
-  mediaRecorder.ondataavailable=(event)=>{
-   if(event.data && event.data.size) recordedChunks.push(event.data);
-  };
-  mediaRecorder.onerror=()=>{
-   status.textContent='ضبط صدا با مشکل روبه‌رو شد؛ دوباره تلاش کن.';
-   finishMic();
-  };
+  mediaRecorder.ondataavailable=event=>{if(event.data&&event.data.size)recordedChunks.push(event.data);};
+  mediaRecorder.onerror=()=>{status.textContent='ضبط صدا با مشکل روبه‌رو شد؛ دوباره تلاش کن.';finishMic();};
   mediaRecorder.onstop=async()=>{
-   const mimeType=mediaRecorder.mimeType || (recordedChunks[0] && recordedChunks[0].type) || 'audio/mp4';
-   const audioBlob=new Blob(recordedChunks,{type:mimeType});
-   finishMic();
-   if(!audioBlob.size){
-    status.textContent='صدایی ضبط نشد؛ دوباره میکروفون را بزن.';
-    return;
-   }
+   const mimeType=mediaRecorder.mimeType||(recordedChunks[0]&&recordedChunks[0].type)||'audio/mp4',audioBlob=new Blob(recordedChunks,{type:mimeType});finishMic();
+   if(!audioBlob.size){status.textContent='صدایی ضبط نشد؛ دوباره میکروفون را بزن.';return;}
    status.textContent='در حال آماده‌سازی صدای فارسی...';
    try{
-    // iPhone records AAC/MP4; convert it to standard mono 16 kHz PCM WAV for Whisper.
-    const rawAudio=await audioBlob.arrayBuffer();
-    const AudioCtx=window.AudioContext || window.webkitAudioContext;
-    if(!AudioCtx || !window.OfflineAudioContext){
-     throw new Error('تبدیل صدای این مرورگر پشتیبانی نمی‌شود؛ لطفاً Chrome یا Safari را به‌روز کن.');
-    }
-    const decodeContext=new AudioCtx();
-    let decoded;
-    try{ decoded=await decodeContext.decodeAudioData(rawAudio.slice(0)); }
-    finally{ if(decodeContext.close) await decodeContext.close(); }
-    const targetRate=16000;
-    const frameCount=Math.ceil(decoded.duration*targetRate);
-    const offline=new OfflineAudioContext(1,frameCount,targetRate);
-    const source=offline.createBufferSource();
-    source.buffer=decoded;
-    source.connect(offline.destination);
-    source.start(0);
-    const rendered=await offline.startRendering();
-    const samples=rendered.getChannelData(0);
-    const wavBuffer=new ArrayBuffer(44+samples.length*2);
-    const view=new DataView(wavBuffer);
+    const rawAudio=await audioBlob.arrayBuffer(),AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx||!window.OfflineAudioContext)throw new Error('تبدیل صدای این مرورگر پشتیبانی نمی‌شود؛ لطفاً Chrome یا Safari را به‌روز کن.');
+    const decodeContext=new AudioCtx();let decoded;try{decoded=await decodeContext.decodeAudioData(rawAudio.slice(0));}finally{if(decodeContext.close)await decodeContext.close();}
+    const targetRate=16000,frameCount=Math.ceil(decoded.duration*targetRate),offline=new OfflineAudioContext(1,frameCount,targetRate),source=offline.createBufferSource();source.buffer=decoded;source.connect(offline.destination);source.start(0);
+    const rendered=await offline.startRendering(),samples=rendered.getChannelData(0),wavBuffer=new ArrayBuffer(44+samples.length*2),view=new DataView(wavBuffer);
     const writeText=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i));};
-    writeText(0,'RIFF'); view.setUint32(4,36+samples.length*2,true);
-    writeText(8,'WAVE'); writeText(12,'fmt '); view.setUint32(16,16,true);
-    view.setUint16(20,1,true); view.setUint16(22,1,true);
-    view.setUint32(24,targetRate,true); view.setUint32(28,targetRate*2,true);
-    view.setUint16(32,2,true); view.setUint16(34,16,true);
-    writeText(36,'data'); view.setUint32(40,samples.length*2,true);
-    let offset=44;
-    for(let i=0;i<samples.length;i++){
-     const sample=Math.max(-1,Math.min(1,samples[i]));
-     view.setInt16(offset,sample<0?sample*32768:sample*32767,true);
-     offset+=2;
-    }
-    const wavBlob=new Blob([wavBuffer],{type:'audio/wav'});
-    status.textContent='در حال تبدیل صدا به متن فارسی...';
-    const response=await fetch(API_URL,{
-     method:'POST',
-     headers:{'Content-Type':'audio/wav'},
-     body:wavBlob
-    });
-    const data=await response.json();
-    if(!response.ok) throw new Error(data.error || 'تبدیل صدا انجام نشد.');
-    const spoken=String(data.text || '').trim();
-    if(!spoken) throw new Error('صدای واضحی دریافت نشد؛ دوباره امتحان کن.');
-    document.getElementById('question').value=spoken;
-    const diag=data.diagnostic || {};
-    const lang=diag.detected_language ? ' | زبان: '+diag.detected_language : '';
-    const confidence=typeof diag.language_probability==='number' ? ' | اطمینان تشخیص زبان: '+Math.round(diag.language_probability*100)+'٪' : '';
-    const duration=typeof diag.audio_duration_seconds==='number' ? ' | مدت صدا: '+diag.audio_duration_seconds.toFixed(1)+' ثانیه' : '';
-    const afterVad=typeof diag.duration_after_vad_seconds==='number' ? ' | پس از حذف سکوت: '+diag.duration_after_vad_seconds.toFixed(1)+' ثانیه' : '';
-    status.textContent='متن را بررسی کن؛ اگر درست بود ارسال کن.'+lang+confidence+duration+afterVad;
-    document.getElementById('question').focus();
-   }catch(error){
-    status.textContent=error.message || 'تبدیل صدا انجام نشد؛ دوباره تلاش کن.';
-   }
+    writeText(0,'RIFF');view.setUint32(4,36+samples.length*2,true);writeText(8,'WAVE');writeText(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,targetRate,true);view.setUint32(28,targetRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);writeText(36,'data');view.setUint32(40,samples.length*2,true);
+    let offset=44;for(let i=0;i<samples.length;i++){const sample=Math.max(-1,Math.min(1,samples[i]));view.setInt16(offset,sample<0?sample*32768:sample*32767,true);offset+=2;}
+    const wavBlob=new Blob([wavBuffer],{type:'audio/wav'});status.textContent='در حال تبدیل صدا به متن فارسی...';
+    const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'audio/wav'},body:wavBlob}),data=await response.json();if(!response.ok)throw new Error(data.error||'تبدیل صدا انجام نشد.');
+    const spoken=String(data.text||'').trim();if(!spoken)throw new Error('صدای واضحی دریافت نشد؛ دوباره امتحان کن.');
+    document.getElementById('question').value=spoken;const diag=data.diagnostic||{},lang=diag.detected_language?' | زبان: '+diag.detected_language:'',confidence=typeof diag.language_probability==='number'?' | اطمینان تشخیص زبان: '+Math.round(diag.language_probability*100)+'٪':'',duration=typeof diag.audio_duration_seconds==='number'?' | مدت صدا: '+diag.audio_duration_seconds.toFixed(1)+' ثانیه':'',afterVad=typeof diag.duration_after_vad_seconds==='number'?' | پس از حذف سکوت: '+diag.duration_after_vad_seconds.toFixed(1)+' ثانیه':'';
+    status.textContent='متن را بررسی کن؛ اگر درست بود ارسال کن.'+lang+confidence+duration+afterVad;document.getElementById('question').focus();
+   }catch(error){status.textContent=error.message||'تبدیل صدا انجام نشد؛ دوباره تلاش کن.';}
   };
-  mediaRecorder.start();
-  voiceIsListening=true;
-  mic.textContent='⏹️ پایان صحبت';
-  status.textContent='🎙️ دارم گوش می‌دهم؛ صحبت کن و برای پایان دوباره همین دکمه را بزن.';
- }catch(error){
-  finishMic();
-  if(error.name==='NotAllowedError' || error.name==='PermissionDeniedError'){
-   status.textContent='اجازه میکروفون داده نشد؛ دسترسی میکروفون سایت را فعال کن.';
-  }else{
-   status.textContent='میکروفون باز نشد؛ دوباره امتحان کن.';
-  }
- }
+  mediaRecorder.start();voiceIsListening=true;mic.textContent='⏹️ پایان صحبت';status.textContent='🎙️ دارم گوش می‌دهم؛ صحبت کن و برای پایان دوباره همین دکمه را بزن.';
+ }catch(error){finishMic();if(error.name==='NotAllowedError'||error.name==='PermissionDeniedError')status.textContent='اجازه میکروفون داده نشد؛ دسترسی میکروفون سایت را فعال کن.';else status.textContent='میکروفون باز نشد؛ دوباره امتحان کن.';}
 }
-
-function finishMic(){
- voiceIsListening=false;
- if(activeMicStream){
-  activeMicStream.getTracks().forEach(track=>track.stop());
-  activeMicStream=null;
- }
- const mic=document.getElementById('micButton');
- mic.disabled=false;
- mic.textContent='🎙️';
-}
-
-function quick(value){
- document.getElementById('question').value=value;
- send();
-}
-
-document.getElementById('question').addEventListener('keydown',function(e){
- if(e.key==='Enter')send();
-});
+function finishMic(){voiceIsListening=false;if(activeMicStream){activeMicStream.getTracks().forEach(track=>track.stop());activeMicStream=null;}const mic=document.getElementById('micButton');mic.disabled=false;mic.textContent='🎙️';}
+function quick(value){document.getElementById('question').value=value;send();}
+document.getElementById('question').addEventListener('keydown',function(e){if(e.key==='Enter')send();});
 </script>
 </body>
 </html>
