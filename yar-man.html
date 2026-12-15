@@ -91,7 +91,7 @@ async function send(){
  try{
   const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:value})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'ارتباط با سرور برقرار نشد.');
-  const reply=data.reply||'پاسخی دریافت نشد.';waiting.textContent=reply;const speakButton=createSpeakButton(reply);waiting.appendChild(speakButton);speakButton.click();
+  const reply=data.reply||'پاسخی دریافت نشد.';waiting.textContent=reply;const speakButton=document.createElement('button');speakButton.className='speak-button';speakButton.textContent='🔇 صدای مانا موقتاً غیرفعال است';speakButton.disabled=true;waiting.appendChild(speakButton);
  }catch(error){console.error(error);waiting.textContent='ارتباط با هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کن.';}
  button.disabled=false;box.scrollTop=box.scrollHeight;input.focus();
 }
