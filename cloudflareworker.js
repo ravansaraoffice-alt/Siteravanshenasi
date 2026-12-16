@@ -206,70 +206,58 @@ export default {
             { status: 400, headers }
           );
         }
-        if (!env.CILLA_API_KEY) {
+        if (!env.DITFA_TTS_API_KEY) {
           return new Response(
-            JSON.stringify({ error: "کلید سرویس Cilla در سرور تنظیم نشده است." }),
+            JSON.stringify({ error: "کلید سرویس صدای Ditfa در سرور تنظیم نشده است." }),
             { status: 503, headers }
           );
         }
 
-        const controller = new AbortController();
-        let timeoutId;
         try {
-          const operation = (async () => {
-            const response = await fetch("https://api.oncillaai.com/v1/audio/speech", {
-              method: "POST",
-              headers: {
-                "x-api-key": env.CILLA_API_KEY,
-                "Content-Type": "application/json",
-                "Accept": "audio/mpeg"
-              },
-              body: JSON.stringify({
-                model: "cilla-lite",
-                input: text.trim(),
-                voice: "mana",
-                response_format: "mp3"
-              }),
-              signal: controller.signal
-            });
-
-            if (!response.ok) {
-              const detail = (await response.text()).slice(0, 400);
-              console.error("Cilla TTS error:", response.status, detail);
-              throw new Error("Cilla HTTP " + response.status + ": " + detail);
-            }
-
-            const audioBytes = await response.arrayBuffer();
-            if (!audioBytes.byteLength) throw new Error("Cilla returned an empty audio file");
-            return { audioBytes, contentType: response.headers.get("Content-Type") || "audio/mpeg" };
-          })();
-
-          const timeout = new Promise((_, reject) => {
-            timeoutId = setTimeout(() => {
-              controller.abort();
-              reject(new Error("CILLA_TTS_TIMEOUT"));
-            }, 75000);
+          const response = await fetch("https://gateway.ditfa.com/v1/audio/speech", {
+            method: "POST",
+            headers: {
+              "Authorization": "Bearer " + env.DITFA_TTS_API_KEY,
+              "Content-Type": "application/json",
+              "Accept": "audio/mpeg"
+            },
+            body: JSON.stringify({
+              model: "ditfa/fa-tts-v1",
+              input: text.trim(),
+              voice: "default",
+              response_format: "mp3"
+            }),
+            signal: AbortSignal.timeout(45000)
           });
 
-          const { audioBytes, contentType } = await Promise.race([operation, timeout]);
-          clearTimeout(timeoutId);
+          if (!response.ok) {
+            const detail = (await response.text()).slice(0, 400);
+            console.error("Ditfa TTS error:", response.status, detail);
+            return new Response(
+              JSON.stringify({ error: "خطای سرویس صدای Ditfa (" + response.status + "): " + detail }),
+              { status: 502, headers }
+            );
+          }
+
+          const audioBytes = await response.arrayBuffer();
+          if (!audioBytes.byteLength) {
+            return new Response(
+              JSON.stringify({ error: "سرویس Ditfa فایل صوتی خالی برگرداند." }),
+              { status: 502, headers }
+            );
+          }
+
           const audioHeaders = new Headers(headers);
-          audioHeaders.set("Content-Type", contentType);
+          audioHeaders.set("Content-Type", response.headers.get("Content-Type") || "audio/mpeg");
           audioHeaders.set("Cache-Control", "no-store");
           audioHeaders.set("Content-Length", String(audioBytes.byteLength));
           return new Response(audioBytes, { status: 200, headers: audioHeaders });
         } catch (ttsError) {
-          clearTimeout(timeoutId);
           const detail = String(ttsError && ttsError.message ? ttsError.message : ttsError).slice(0, 300);
-          const timedOut = detail.includes("CILLA_TTS_TIMEOUT") || controller.signal.aborted;
-          console.error("Cilla TTS failed:", detail);
+          console.error("Ditfa TTS failed:", detail);
           return new Response(
-            JSON.stringify({
-              error: timedOut
-                ? "سرویس صدای مانا در ۴۵ ثانیه پاسخ نداد؛ دوباره تلاش کن."
-                : "خطای ارتباط با Cilla: " + detail
-            }),
-            { status: timedOut ? 504 : 502, headers }
+            JSON.stringify({ error: "ارتباط با سرویس صدای Ditfa ناموفق بود: " + detail }),
+            { status: 504, headers }
           );
         }
       }
