@@ -234,21 +234,29 @@ export default {
         try {
           const audioParts = [];
           for (const chunk of chunks) {
-            const response = await fetch("https://gateway.ditfa.com/v1/audio/speech", {
-              method: "POST",
-              headers: {
-                "Authorization": "Bearer " + env.DITFA_TTS_API_KEY,
-                "Content-Type": "application/json",
-                "Accept": "audio/mpeg"
-              },
-              body: JSON.stringify({
-                model: "ditfa/fa-tts-v1",
-                input: chunk,
-                voice: "default",
-                response_format: "mp3"
-              }),
-              signal: AbortSignal.timeout(45000)
-            });
+            let response;
+            for (let attempt = 0; attempt < 3; attempt++) {
+              response = await fetch("https://gateway.ditfa.com/v1/audio/speech", {
+                method: "POST",
+                headers: {
+                  "Authorization": "Bearer " + env.DITFA_TTS_API_KEY,
+                  "Content-Type": "application/json",
+                  "Accept": "audio/mpeg"
+                },
+                body: JSON.stringify({
+                  model: "ditfa/fa-tts-v1",
+                  input: chunk,
+                  voice: "default",
+                  response_format: "mp3"
+                }),
+                signal: AbortSignal.timeout(45000)
+              });
+
+              if (response.ok || ![429, 502, 503].includes(response.status) || attempt === 2) {
+                break;
+              }
+              await new Promise(resolve => setTimeout(resolve, 1500 * (attempt + 1)));
+            }
 
             if (!response.ok) {
               const detail = (await response.text()).slice(0, 400);
