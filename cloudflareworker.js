@@ -26,14 +26,14 @@ export default {
     if (request.method === "GET") {
       const url = new URL(request.url);
       if (url.searchParams.get("test") === "ditfa-tts") {
-        if (!env.DITFA_API_KEY) {
+        if (!env.DITFA_TTS_API_KEY) {
           return new Response(JSON.stringify({ ok: false, stage: "secret_check", provider: "Ditfa", error: "DITFA_API_KEY is missing" }), { status: 503, headers });
         }
         try {
           const response = await fetch("https://gateway.ditfa.com/v1/audio/speech", {
             method: "POST",
             headers: {
-              "Authorization": "Bearer " + env.DITFA_API_KEY,
+              "Authorization": "Bearer " + env.DITFA_TTS_API_KEY,
               "Content-Type": "application/json",
               "Accept": "audio/mpeg"
             },
