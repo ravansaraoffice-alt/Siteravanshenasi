@@ -199,8 +199,8 @@ export default {
       }
 
       if (body.action === "tts") {
-        const text = body.text;
-        if (typeof text !== "string" || !text.trim() || text.length > 4500) {
+        const originalText = body.text;
+        if (typeof originalText !== "string" || !originalText.trim() || originalText.length > 4500) {
           return new Response(
             JSON.stringify({ error: "متن برای پخش صدا خالی است یا از ۴۵۰۰ نویسه بیشتر است." }),
             { status: 400, headers }
@@ -213,45 +213,75 @@ export default {
           );
         }
 
-        try {
-          const response = await fetch("https://gateway.ditfa.com/v1/audio/speech", {
-            method: "POST",
-            headers: {
-              "Authorization": "Bearer " + env.DITFA_TTS_API_KEY,
-              "Content-Type": "application/json",
-              "Accept": "audio/mpeg"
-            },
-            body: JSON.stringify({
-              model: "ditfa/fa-tts-v1",
-              input: text.trim(),
-              voice: "default",
-              response_format: "mp3"
-            }),
-            signal: AbortSignal.timeout(45000)
-          });
+        // Avoid the initial stretched س in «سلام» for speech playback only.
+        let speechText = originalText.trim().replace(/^سلام(?=[،,!؟?\s])/u, "درود");
+        // Split only long speech into sentence-sized pieces; keep short greetings as one request.
+        const sentences = speechText.match(/[^.!؟?]+[.!؟?]+|[^.!؟?]+$/gu) || [speechText];
+        const chunks = [];
+        let current = "";
+        for (const sentence of sentences) {
+          const piece = sentence.trim();
+          if (!piece) continue;
+          if (current && (current.length + piece.length + 1 > 220)) {
+            chunks.push(current);
+            current = piece;
+          } else {
+            current = current ? current + " " + piece : piece;
+          }
+        }
+        if (current) chunks.push(current);
 
-          if (!response.ok) {
-            const detail = (await response.text()).slice(0, 400);
-            console.error("Ditfa TTS error:", response.status, detail);
-            return new Response(
-              JSON.stringify({ error: "خطای سرویس صدای Ditfa (" + response.status + "): " + detail }),
-              { status: 502, headers }
-            );
+        try {
+          const audioParts = [];
+          for (const chunk of chunks) {
+            const response = await fetch("https://gateway.ditfa.com/v1/audio/speech", {
+              method: "POST",
+              headers: {
+                "Authorization": "Bearer " + env.DITFA_TTS_API_KEY,
+                "Content-Type": "application/json",
+                "Accept": "audio/mpeg"
+              },
+              body: JSON.stringify({
+                model: "ditfa/fa-tts-v1",
+                input: chunk,
+                voice: "default",
+                response_format: "mp3"
+              }),
+              signal: AbortSignal.timeout(45000)
+            });
+
+            if (!response.ok) {
+              const detail = (await response.text()).slice(0, 400);
+              console.error("Ditfa TTS error:", response.status, detail);
+              return new Response(
+                JSON.stringify({ error: "خطای سرویس صدای Ditfa (" + response.status + "): " + detail }),
+                { status: 502, headers }
+              );
+            }
+
+            const audioBytes = new Uint8Array(await response.arrayBuffer());
+            if (!audioBytes.byteLength) {
+              return new Response(
+                JSON.stringify({ error: "سرویس Ditfa فایل صوتی خالی برگرداند." }),
+                { status: 502, headers }
+              );
+            }
+            audioParts.push(audioBytes);
           }
 
-          const audioBytes = await response.arrayBuffer();
-          if (!audioBytes.byteLength) {
-            return new Response(
-              JSON.stringify({ error: "سرویس Ditfa فایل صوتی خالی برگرداند." }),
-              { status: 502, headers }
-            );
+          const totalLength = audioParts.reduce((sum, part) => sum + part.length, 0);
+          const combinedAudio = new Uint8Array(totalLength);
+          let offset = 0;
+          for (const part of audioParts) {
+            combinedAudio.set(part, offset);
+            offset += part.length;
           }
 
           const audioHeaders = new Headers(headers);
-          audioHeaders.set("Content-Type", response.headers.get("Content-Type") || "audio/mpeg");
+          audioHeaders.set("Content-Type", "audio/mpeg");
           audioHeaders.set("Cache-Control", "no-store");
-          audioHeaders.set("Content-Length", String(audioBytes.byteLength));
-          return new Response(audioBytes, { status: 200, headers: audioHeaders });
+          audioHeaders.set("Content-Length", String(combinedAudio.byteLength));
+          return new Response(combinedAudio, { status: 200, headers: audioHeaders });
         } catch (ttsError) {
           const detail = String(ttsError && ttsError.message ? ttsError.message : ttsError).slice(0, 300);
           console.error("Ditfa TTS failed:", detail);
