@@ -25,6 +25,42 @@ export default {
 
     if (request.method === "GET") {
       const url = new URL(request.url);
+      if (url.searchParams.get("test") === "ditfa-tts") {
+        if (!env.DITFA_API_KEY) {
+          return new Response(JSON.stringify({ ok: false, stage: "secret_check", provider: "Ditfa", error: "DITFA_API_KEY is missing" }), { status: 503, headers });
+        }
+        try {
+          const response = await fetch("https://gateway.ditfa.com/v1/audio/speech", {
+            method: "POST",
+            headers: {
+              "Authorization": "Bearer " + env.DITFA_API_KEY,
+              "Content-Type": "application/json",
+              "Accept": "audio/mpeg"
+            },
+            body: JSON.stringify({
+              model: "ditfa/fa-tts-v1",
+              input: "سلام، من مانا هستم. خوشحالم که باهات صحبت می‌کنم.",
+              voice: "default",
+              response_format: "mp3"
+            }),
+            signal: AbortSignal.timeout(45000)
+          });
+          if (!response.ok) {
+            const detail = (await response.text()).slice(0, 500);
+            return new Response(JSON.stringify({ ok: false, stage: "ditfa_api", status: response.status, detail }), { status: 502, headers });
+          }
+          const audioBytes = await response.arrayBuffer();
+          if (!audioBytes.byteLength) {
+            return new Response(JSON.stringify({ ok: false, stage: "ditfa_empty_audio" }), { status: 502, headers });
+          }
+          const audioHeaders = new Headers(headers);
+          audioHeaders.set("Content-Type", response.headers.get("Content-Type") || "audio/mpeg");
+          audioHeaders.set("Cache-Control", "no-store");
+          return new Response(audioBytes, { status: 200, headers: audioHeaders });
+        } catch (error) {
+          return new Response(JSON.stringify({ ok: false, stage: "ditfa_network_or_timeout", error: String(error).slice(0, 300) }), { status: 504, headers });
+        }
+      }
       if (url.searchParams.get("test") === "tts") {
         if (!env.CILLA_API_KEY) {
           return new Response(JSON.stringify({ ok: false, stage: "secret_check", provider: "Cilla", error: "CILLA_API_KEY is missing" }), { status: 503, headers });
