@@ -15,7 +15,7 @@ main{max-width:980px;margin:20px auto;padding:0 14px 40px;display:grid;grid-temp
 .panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 5px 20px #183a3210}
 h2{font-size:17px;margin:0 0 5px}.sub{font-size:12px;color:var(--muted);margin:0 0 16px;line-height:1.6}
 label{display:block;font-size:12px;font-weight:700;margin:12px 0 6px;color:#40575a}
-input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:14px inherit;color:var(--ink);background:#fff;outline:none}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;color:var(--ink);background:#fff;outline:none}
 input:focus,textarea:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px #176b6115}
 textarea{min-height:70px;resize:vertical}
 button{border:0;border-radius:11px;padding:11px 14px;background:var(--brand);color:white;font-weight:700;font-size:13px;cursor:pointer}
@@ -45,9 +45,9 @@ footer{text-align:center;color:#8a9998;font-size:11px;padding:0 14px 28px}
 <h2>Property setup</h2>
 <p class="sub">Enter sample property details. They are saved only in this browser on this device.</p>
 <label for="property">Property name</label><input id="property" value="Tirana Garden Guesthouse" maxlength="70">
-<label for="wifi">Wi-Fi name and password</label><input id="wifi" value="GardenGuest / welcome2026" maxlength="120">
+<label for="wifi">Wi-Fi name and password</label><input id="wifi" value="Guesthouse-WiFi / sample-password" maxlength="120">
 <label for="checkin">Check-in / check-out</label><input id="checkin" value="Check-in 14:00 · Check-out 11:00" maxlength="120">
-<label for="address">Address</label><input id="address" value="中心 Tirana, Albania" maxlength="160">
+<label for="address">Address</label><input id="address" value="Tirana, Albania" maxlength="160">
 <label for="breakfast">Breakfast</label><input id="breakfast" value="Breakfast is served 07:30–10:00" maxlength="120">
 <label for="faq">Other useful information</label><textarea id="faq" maxlength="700">Reception is open until 22:00. For late arrival, please message us in advance. Airport transfer can be arranged on request.</textarea>
 <div class="actions"><button id="save">Save property details</button><button class="secondary" id="reset">Reset demo</button></div>
@@ -65,7 +65,7 @@ footer{text-align:center;color:#8a9998;font-size:11px;padding:0 14px 28px}
 <script>
 const $=id=>document.getElementById(id);
 const fields=['property','wifi','checkin','address','breakfast','faq'];
-const defaults={property:'Tirana Garden Guesthouse',wifi:'GardenGuest / welcome2026',checkin:'Check-in 14:00 · Check-out 11:00',address:'Tirana, Albania',breakfast:'Breakfast is served 07:30–10:00',faq:'Reception is open until 22:00. For late arrival, please message us in advance. Airport transfer can be arranged on request.'};
+const defaults={property:'Tirana Garden Guesthouse',wifi:'Guesthouse-WiFi / sample-password',checkin:'Check-in 14:00 · Check-out 11:00',address:'Tirana, Albania',breakfast:'Breakfast is served 07:30–10:00',faq:'Reception is open until 22:00. For late arrival, please message us in advance. Airport transfer can be arranged on request.'};
 function data(){return Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]));}
 function save(){try{localStorage.setItem('guestmateDemo',JSON.stringify(data()));$('saved').textContent='Saved on this device. You can now test the guest chat.';}catch(e){$('saved').textContent='Could not save in this browser; the demo still works for this session.';} $('guestTitle').textContent=$('property').value||'Guesthouse';}
 function load(){try{const d=JSON.parse(localStorage.getItem('guestmateDemo')||'null');fields.forEach(k=>$(k).value=d&&d[k]!==undefined?d[k]:defaults[k]);}catch(e){fields.forEach(k=>$(k).value=defaults[k]);} $('guestTitle').textContent=$('property').value;}
