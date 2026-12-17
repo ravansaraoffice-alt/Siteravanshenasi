@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>آزمایش چهرهٔ زندهٔ مانا</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1120;color:#f8fafc;font-family:Tahoma,sans-serif;padding:18px 12px}
+main{max-width:480px;margin:auto}header,section{background:#172033;border:1px solid #263449;border-radius:18px;padding:16px;margin-bottom:14px}
+h1{font-size:21px;margin:0 0 8px}p{font-size:13px;line-height:2;color:#cbd5e1}
+#avatar{width:100%;height:430px;max-height:65vh;border-radius:14px;overflow:hidden;background:#0b1120}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#6366f1;color:white;font:inherit;margin-top:10px}
+button:disabled{opacity:.55}#status{font-size:12px;color:#a5b4fc;text-align:center;min-height:28px;margin-top:10px}
+small{color:#94a3b8;line-height:2;display:block}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/","@interviewflowai/talking-avatar":"https://cdn.jsdelivr.net/npm/@interviewflowai/talking-avatar@0.3.0/dist/index.js"}}
+</script>
+</head>
+<body>
+<main>
+<header><h1>🌷 آزمایش چهرهٔ زندهٔ مانا</h1><p>این صفحه فقط برای آزمایش است و صفحهٔ اصلی «یار من» را تغییر نمی‌دهد.</p></header>
+<section>
+<div id="avatar" aria-label="چهره سه‌بعدی آزمایشی"></div>
+<button id="speak" disabled>🔊 پخش نمونهٔ صدای مانا</button>
+<div id="status">در حال بارگذاری چهره…</div>
+</section>
+<section><small>توجه: این نمونه از یک چهرهٔ سه‌بعدی آماده استفاده می‌کند، نه تصویر واقع‌گرایانهٔ قبلی مانا. با زدن دکمه، یک درخواست ساخت صدا به سرویس فعلی Ditfa ارسال می‌شود و ممکن است از سهمیهٔ آن استفاده کند. تا وقتی دکمه را نزنی، هیچ درخواست صوتی ارسال نمی‌شود.</small></section>
+</main>
+<script type="module">
+import { TalkingAvatar } from "@interviewflowai/talking-avatar";
+const API_URL="https://little-sun-d077.ravansaraoffice.workers.dev";
+const status=document.getElementById("status");
+const button=document.getElementById("speak");
+let avatar;
+try{
+ avatar=new TalkingAvatar({container:document.getElementById("avatar"),onError:(error)=>{status.textContent="خطا در بارگذاری چهره: "+error.message;}});
+ await avatar.ready;
+ avatar.setStatus("listening");
+ status.textContent="چهره آماده است. برای شنیدن نمونه، دکمه را بزن.";
+ button.disabled=false;
+}catch(error){status.textContent="چهره بارگذاری نشد: "+(error.message||error);}
+button.addEventListener("click",async()=>{
+ button.disabled=true;status.textContent="در حال دریافت نمونهٔ صدا…";
+ try{
+  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"tts",text:"سلام، من مانا هستم. خوشحالم که باهات صحبت می‌کنم."})});
+  if(!response.ok){let detail="";try{detail=(await response.text()).slice(0,250);}catch{}throw new Error("خطای سرویس صدا ("+response.status+"): "+detail);}
+  const blob=await response.blob();
+  if(!blob.size)throw new Error("فایل صوتی خالی دریافت شد.");
+  status.textContent="مانا در حال صحبت است…";
+  await avatar.speak(blob);
+  status.textContent="نمونه تمام شد. می‌توانی دوباره پخشش کنی.";
+ }catch(error){status.textContent=error.message||"پخش نمونه انجام نشد.";}
+ finally{button.disabled=false;}
+});
+window.addEventListener("pagehide",()=>{try{avatar?.dispose();}catch{}});
+</script>
+</body>
+</html>
