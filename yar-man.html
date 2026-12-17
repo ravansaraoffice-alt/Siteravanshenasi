@@ -33,6 +33,24 @@ button:disabled{opacity:.6}
 .speak-button{display:inline-block;margin-top:9px;padding:8px 12px;background:#334155;color:#e2e8f0;border:1px solid #475569;border-radius:10px;font-size:12px}
 .speak-button:disabled{opacity:.6}
 .note{color:#94a3b8;font-size:11px;line-height:2;margin-top:20px;text-align:center}
+
+.clock-panel,.market-panel{background:#172033;border:1px solid #263449;border-radius:18px;padding:15px;margin:0 0 18px}
+.clock-panel{text-align:center}
+#yarClock{font-size:25px;color:#38bdf8;font-weight:bold;direction:ltr}
+#yarDate{font-size:12px;color:#cbd5e1;margin-top:7px}
+.market-heading{font-size:15px;font-weight:bold;margin:4px 0 12px}
+.market-price{font-size:23px;font-weight:bold;margin:10px 0}
+#yarDollar{color:#4ade80} #yarGold{color:#fbbf24}
+.market-status,.market-info{font-size:11px;color:#94a3b8;line-height:1.9}
+.market-change{font-size:12px;margin:6px 0}
+.market-chart{margin-top:12px;padding:10px;background:#0f172a;border:1px solid #334155;border-radius:12px}
+.market-chart-title{font-size:12px;color:#cbd5e1;margin-bottom:8px}
+.market-chart-area{height:145px;width:100%}
+.market-chart-area svg{width:100%;height:100%}
+.market-line{fill:none;stroke:#38bdf8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.market-dot{fill:#f8fafc;stroke:#38bdf8;stroke-width:2}
+.market-label{fill:#94a3b8;font-size:9px}
+
 </style>
 </head>
 <body>
@@ -47,6 +65,11 @@ button:disabled{opacity:.6}
 <h2>🌷 مانا</h2>
 <video class="mana-video" controls autoplay muted playsinline preload="auto" onplaying="if(this.muted){this.pause();this.muted=false}" title="ویدیوی خوش‌آمدگویی مانا"><source src="https://ravansaraoffice-alt.github.io/Siteravanshenasi/%25D8%25A8%25D8%25A7_%25D9%2585%25D8%25A7%25D9%2586%25D8%25A7_%25D9%2586%25D8%25B3%25D8%25AE%25D9%2587_%25D8%25A8%25D8%25AF%25D9%2588%25D9%2586_%25D9%2588%25D8%25A7%25D8%25AA%25D8%25B1%25D9%2585%25D8%25A7%25D8%25B1%25DA%25A9.mov">مرورگر شما پخش ویدیو را پشتیبانی نمی‌کند.</video>
 <p class="mana-caption">سلام، من مانا هستم. خوشحالم که اینجام تا باهات صحبت کنم.</p>
+</section>
+
+<section class="clock-panel">
+<div id="yarClock">۰۰:۰۰:۰۰</div>
+<div id="yarDate">در حال دریافت تاریخ...</div>
 </section>
 
 <h2>گفتگو با یار من</h2>
@@ -71,6 +94,18 @@ button:disabled{opacity:.6}
 <div class="card" onclick="quick('آموزش هوش مصنوعی')"><strong>🎓 آموزش</strong><span>یادگیری قدم به قدم</span></div>
 <div class="card" onclick="quick('ایده پردازی و تولید محتوا')"><strong>🎬 تولید محتوا</strong><span>ایده و نوشتن متن</span></div>
 </div>
+
+<section class="market-panel">
+<div class="market-heading">💹 قیمت دلار و طلای ۱۸ عیار</div>
+<div>💵 دلار آمریکا</div><div id="yarDollar" class="market-price">در حال دریافت...</div>
+<div id="yarDollarChange" class="market-change"></div><div id="yarDollarStatus" class="market-status">در حال اتصال...</div>
+<div class="market-chart"><div class="market-chart-title">نمودار دلار ـ ۷ روز اخیر</div><div id="yarDollarChart" class="market-chart-area"></div><div id="yarDollarInfo" class="market-info"></div><button class="speak-button" onclick="yarLoadHistory('usd','yarDollarChart','yarDollarInfo')">تازه‌سازی نمودار دلار</button></div>
+<div style="border-top:1px solid #334155;margin-top:16px;padding-top:14px">🟡 هر گرم طلای ۱۸ عیار</div>
+<div id="yarGold" class="market-price">در حال دریافت...</div>
+<div id="yarGoldChange" class="market-change"></div><div id="yarGoldStatus" class="market-status">در حال اتصال...</div>
+<div class="market-chart"><div class="market-chart-title">نمودار طلا ـ ۷ روز اخیر</div><div id="yarGoldChart" class="market-chart-area"></div><div id="yarGoldInfo" class="market-info"></div><button class="speak-button" onclick="yarLoadHistory('gold-18k','yarGoldChart','yarGoldInfo')">تازه‌سازی نمودار طلا</button></div>
+<div class="market-info" style="margin-top:12px">منبع قیمت: NerkhAra | قیمت‌ها به تومان</div>
+</section>
 
 </div>
 <div class="note">یار من؛ همراه هوشمند شما<br>نسخهٔ اولیه</div>
@@ -171,6 +206,57 @@ if(window.visualViewport){
  window.visualViewport.addEventListener('resize',keepQuestionVisible);
 }
 document.getElementById('question').addEventListener('keydown',function(e){if(e.key==='Enter')send();});
+
+/* ساعت، تاریخ شمسی و بازار */
+const yarMonths=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+function yarUpdateClock(){
+ const now=new Date();
+ document.getElementById("yarClock").innerText=new Intl.DateTimeFormat("fa-IR",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);
+ const p=new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(now);
+ const v={};p.forEach(x=>{if(x.type!=="literal")v[x.type]=Number(x.value)});
+ document.getElementById("yarDate").innerText="امروز: "+v.day+" "+yarMonths[v.month-1]+" "+v.year;
+}
+yarUpdateClock();setInterval(yarUpdateClock,1000);
+function yarFormatPrice(v){return new Intl.NumberFormat("fa-IR",{maximumFractionDigits:2}).format(v)}
+async function yarLoadPrice(id,priceId,statusId,changeId){
+ const priceEl=document.getElementById(priceId),statusEl=document.getElementById(statusId),changeEl=document.getElementById(changeId);
+ statusEl.innerText="در حال دریافت آخرین قیمت...";
+ try{
+  const res=await fetch("https://nerkhara.com/api/v1/latest/"+id+".json",{cache:"no-store"});
+  if(!res.ok)throw new Error();
+  const data=await res.json(),item=data.item;if(!item)throw new Error();
+  const price=Number(String(item.price).replace(/,/g,"").trim());if(!Number.isFinite(price)||price<=0)throw new Error();
+  if(item.unit&&item.unit!=="IRT")throw new Error();
+  priceEl.innerText=yarFormatPrice(price)+" تومان";
+  const change=Number(item.change_pct);
+  changeEl.innerText=Number.isFinite(change)?"تغییر ۲۴ ساعته: "+(change>0?"+":"")+yarFormatPrice(change)+"٪":"";
+  changeEl.style.color=change>0?"#f87171":change<0?"#4ade80":"#94a3b8";
+  statusEl.innerText=(item.stale?"⚠️ قیمت قدیمی است. ":"✓ اطلاعات دریافت شد. ")+(item.updated_utc?"آخرین دریافت: "+new Intl.DateTimeFormat("fa-IR",{dateStyle:"short",timeStyle:"short"}).format(new Date(item.updated_utc)):"");
+ }catch(e){priceEl.innerText="قیمت در دسترس نیست";statusEl.innerText="دریافت قیمت ناموفق بود؛ بعداً دوباره تلاش کن.";changeEl.innerText=""}
+}
+async function yarLoadHistory(id,chartId,infoId){
+ const chart=document.getElementById(chartId),info=document.getElementById(infoId);
+ chart.innerHTML='<div class="market-info">در حال دریافت آرشیو...</div>';info.innerText="";
+ try{
+  const res=await fetch("https://nerkhara.com/api/v1/history/"+id+".json",{cache:"no-store"});if(!res.ok)throw new Error();
+  const data=await res.json();let rows=Array.isArray(data)?data:(data.points||data.data||data.history||[]);
+  rows=rows.map(x=>Array.isArray(x)?{date:x[0],price:x[1]}:x).map(x=>({date:x.date??x.day??x.recorded_at??x.timestamp??"",price:Number(x.price??x.value??x.close)})).filter(x=>Number.isFinite(x.price)&&x.price>0).slice(-7);
+  if(rows.length<2){chart.innerHTML='<div class="market-info">اطلاعات کافی برای نمودار موجود نیست.</div>';return}
+  const vals=rows.map(x=>x.price),min=Math.min(...vals),max=Math.max(...vals),range=max-min||max*.01,w=330,h=135;
+  const pts=rows.map((x,i)=>({x:12+i*306/(rows.length-1),y:10+(max-x.price)/range*95,p:x}));
+  const line=pts.map(x=>x.x+","+x.y).join(" ");
+  const dots=pts.map(x=>'<circle class="market-dot" cx="'+x.x+'" cy="'+x.y+'" r="3"/>').join("");
+  const labels=pts.map(x=>{let d=String(x.p.date).split("T")[0].split(" ")[0].split("-");let t=d.length>=3?d[2]+"/"+d[1]:String(x.p.date);return '<text class="market-label" x="'+x.x+'" y="130" text-anchor="middle">'+t+'</text>'}).join("");
+  chart.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img"><polyline class="market-line" points="'+line+'"/>'+dots+labels+'</svg>';
+  info.innerText="کمترین: "+yarFormatPrice(min)+" | بیشترین: "+yarFormatPrice(max)+" | آخرین: "+yarFormatPrice(rows[rows.length-1].price)+" تومان";
+ }catch(e){chart.innerHTML='<div class="market-info">آرشیو قیمت فعلاً در دسترس نیست.</div>';info.innerText=""}
+}
+yarLoadPrice("usd","yarDollar","yarDollarStatus","yarDollarChange");
+yarLoadPrice("gold-18k","yarGold","yarGoldStatus","yarGoldChange");
+yarLoadHistory("usd","yarDollarChart","yarDollarInfo");
+yarLoadHistory("gold-18k","yarGoldChart","yarGoldInfo");
+setInterval(()=>{yarLoadPrice("usd","yarDollar","yarDollarStatus","yarDollarChange");yarLoadPrice("gold-18k","yarGold","yarGoldStatus","yarGoldChange")},600000);
+
 </script>
 </body>
 </html>
