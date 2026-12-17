@@ -68,6 +68,12 @@ document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>setLang(b.dat
 document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=copy[lang][b.dataset.q==="services"?"q1":b.dataset.q==="price"?"q2":"q3"];add(q,"user");add(answer(q))});
 $("chatForm").onsubmit=e=>{e.preventDefault();const q=$("question").value.trim();if(!q)return;add(q,"user");add(answer(q));$("question").value=""};
 $("bookingForm").onsubmit=e=>{e.preventDefault();const req={service:$("service").value,date:$("date").value,time:$("time").value,contact:$("contact").value,extra:$("extra").value,created:new Date().toISOString()};const list=JSON.parse(localStorage.getItem("beautyDemoRequests")||"[]");list.push(req);localStorage.setItem("beautyDemoRequests",JSON.stringify(list));$("result").style.display="block";$("result").textContent=copy[lang].success};
+(function(){let p;try{p=JSON.parse(localStorage.getItem("beautySalonProfile")||"null")}catch{}if(!p)return;
+if(p.name){$("brand").textContent=p.name;document.title=p.name+" — Assistant"}
+if(p.tagline)$("tagline").textContent=p.tagline;
+if(p.services&&p.services.length){$("service").innerHTML="";p.services.forEach(s=>{const o=document.createElement("option");o.value=s.name;o.textContent=s.name;$("service").appendChild(o)})}
+const originalAnswer=answer;answer=function(q){const s=String(q).toLowerCase();if(/price|çmim|قیمت/.test(s)){if(p.services&&p.services.length)return (lang==="fa"?"خدمات و قیمت‌های ثبت‌شده: ":lang==="en"?"Listed services and prices: ":"Shërbimet dhe çmimet: ")+p.services.map(x=>x.name+": "+(x.price||"تأیید قیمت لازم است")+(x.duration?" ("+x.duration+" min)":"")).join("؛ ");return copy[lang].price}if(/service|shërb|خدمات/.test(s)&&p.services&&p.services.length)return (lang==="fa"?"خدمات سالن: ":lang==="en"?"Salon services: ":"Shërbimet e sallonit: ")+p.services.map(x=>x.name).join("، ");if(/hour|open|orari|ساعت|address|آدرس/.test(s))return (lang==="fa"?"ساعات کاری: ":"Working hours: ")+(p.days||"—")+" "+(p.hours||"—")+(p.address?" | "+p.address:"");return originalAnswer(q)};
+})();
 setLang("sq");
 </script>
 </body></html>
