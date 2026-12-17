@@ -210,26 +210,21 @@ export default {
         // Keep live TTS to one provider request, matching the successful standalone test.
         const speechText = originalText.trim().replace(/^سلام(?=[،,!؟?\\s])/u, "درود");
         try {
-          let response;
-          for (let attempt = 0; attempt < 4; attempt++) {
-            response = await fetch("https://gateway.ditfa.com/v1/audio/speech", {
-              method: "POST",
-              headers: {
-                "Authorization": "Bearer " + env.DITFA_TTS_API_KEY,
-                "Content-Type": "application/json",
-                "Accept": "audio/mpeg"
-              },
-              body: JSON.stringify({
-                model: "ditfa/fa-tts-v1",
-                input: speechText,
-                voice: "default",
-                response_format: "mp3"
-              }),
-              signal: AbortSignal.timeout(45000)
-            });
-            if (response.ok || ![429, 502, 503].includes(response.status) || attempt === 3) break;
-            await new Promise(resolve => setTimeout(resolve, [5000, 10000, 15000][attempt]));
-          }
+          const response = await fetch("https://gateway.ditfa.com/v1/audio/speech", {
+            method: "POST",
+            headers: {
+              "Authorization": "Bearer " + env.DITFA_TTS_API_KEY,
+              "Content-Type": "application/json",
+              "Accept": "audio/mpeg"
+            },
+            body: JSON.stringify({
+              model: "ditfa/fa-tts-v1",
+              input: speechText,
+              voice: "default",
+              response_format: "mp3"
+            }),
+            signal: AbortSignal.timeout(45000)
+          });
 
           if (!response.ok) {
             const detail = (await response.text()).slice(0, 400);
