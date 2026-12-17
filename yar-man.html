@@ -160,6 +160,15 @@ async function toggleVoice(){
 }
 function finishMic(){voiceIsListening=false;if(activeMicStream){activeMicStream.getTracks().forEach(track=>track.stop());activeMicStream=null;}const mic=document.getElementById('micButton');mic.disabled=false;mic.textContent='🎙️';}
 function quick(value){document.getElementById('question').value=value;send();}
+const questionInput=document.getElementById('question');
+function keepQuestionVisible(){
+ if(document.activeElement!==questionInput)return;
+ setTimeout(()=>{questionInput.scrollIntoView({block:'center',behavior:'smooth'});},180);
+}
+questionInput.addEventListener('focus',keepQuestionVisible);
+if(window.visualViewport){
+ window.visualViewport.addEventListener('resize',keepQuestionVisible);
+}
 document.getElementById('question').addEventListener('keydown',function(e){if(e.key==='Enter')send();});
 </script>
 </body>
