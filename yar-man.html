@@ -99,20 +99,27 @@ function createSpeakButton(text){
  const button=document.createElement('button');button.className='speak-button';button.textContent='🔊 دریافت صدا';
  const fullSpeechText=String(text||'').trim();let speechText=fullSpeechText.slice(0,500);
  if(fullSpeechText.length>500){const punctuation=Math.max(speechText.lastIndexOf('؟'),speechText.lastIndexOf('!'),speechText.lastIndexOf('؛'),speechText.lastIndexOf('.'),speechText.lastIndexOf('،'));if(punctuation>250)speechText=speechText.slice(0,punctuation+1);}
- let audioControl=null,loading=false;
+ let audioControl=null,cachedAudioBuffer=null,loading=false,objectUrl=null;
+ function playCachedAudio(){
+  if(cachedAudioBuffer&&yarManAudioContext){
+   if(yarManAudioContext.state==='suspended')yarManAudioContext.resume().catch(()=>{});
+   const source=yarManAudioContext.createBufferSource();source.buffer=cachedAudioBuffer;source.playbackRate.value=1;source.connect(yarManAudioContext.destination);source.onended=()=>{button.textContent='🔊 پخش دوباره';};source.start(0);button.textContent='در حال پخش صدای مانا...';return;
+  }
+  if(audioControl){audioControl.currentTime=0;const attempt=audioControl.play();if(attempt&&typeof attempt.catch==='function')attempt.catch(()=>{button.textContent='برای شنیدن پاسخ، پخش را بزن';});button.textContent='در حال پخش صدای مانا...';}
+ }
  button.onclick=async function(){
-  if(loading)return;loading=true;button.disabled=true;button.textContent='در حال ساخت و دریافت صدا...';
+  if(loading)return;
+  if(cachedAudioBuffer||audioControl){playCachedAudio();return;}
+  loading=true;button.disabled=true;button.textContent='در حال ساخت و دریافت صدا...';
   const controller=new AbortController(),timeoutId=setTimeout(()=>controller.abort(),80000);
   try{
    const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'tts',text:speechText}),signal:controller.signal});
    if(!response.ok){let detail='';try{const raw=await response.text();try{const data=JSON.parse(raw);detail=data.error||raw;}catch(e){detail=raw;}}catch(e){}throw new Error('خطای سرور ('+response.status+'): '+(detail||'ساخت صدا انجام نشد.'));}
    const contentType=response.headers.get('content-type')||'';if(!contentType.includes('audio'))throw new Error('پاسخ سرور فایل صوتی نیست: '+(await response.text()).slice(0,180));
    const audioBlob=await response.blob();if(!audioBlob.size)throw new Error('فایل صوتی خالی دریافت شد.');
-   if(yarManAudioContext){try{if(yarManAudioContext.state==='suspended')await yarManAudioContext.resume();const bytes=await audioBlob.arrayBuffer(),audioBuffer=await yarManAudioContext.decodeAudioData(bytes.slice(0)),source=yarManAudioContext.createBufferSource();source.buffer=audioBuffer;source.playbackRate.value=1.0;source.connect(yarManAudioContext.destination);source.onended=()=>{button.textContent='🔊 پخش دوباره';};source.start(0);button.textContent='در حال پخش صدای مانا...';return;}catch(audioError){console.warn('Web Audio playback failed:',audioError);}}
-   if(audioControl&&audioControl.src)URL.revokeObjectURL(audioControl.src);
-   audioControl=document.createElement('audio');audioControl.controls=true;audioControl.preload='auto';audioControl.playbackRate=1.0;audioControl.defaultPlaybackRate=1.0;audioControl.playsInline=true;audioControl.setAttribute('playsinline','');audioControl.style.display='block';audioControl.style.width='100%';audioControl.style.marginTop='10px';button.insertAdjacentElement('afterend',audioControl);audioControl.src=URL.createObjectURL(audioBlob);audioControl.load();audioControl.onended=()=>{button.textContent='🔊 پخش دوباره';};button.textContent='صدا آماده شد';
-   const playAttempt=audioControl.play();if(playAttempt&&typeof playAttempt.catch==='function')playAttempt.catch(()=>{button.textContent='برای شنیدن پاسخ، پخش را بزن';});
-  }catch(error){console.error('Yar-Man TTS error:',error);button.textContent='خطا؛ دوباره تلاش کن';alert(error.name==='AbortError'?'دریافت صدا بیش از ۴۰ ثانیه طول کشید.':(error.message||'دریافت صدا انجام نشد.'));}
+   if(yarManAudioContext){try{if(yarManAudioContext.state==='suspended')await yarManAudioContext.resume();const bytes=await audioBlob.arrayBuffer();cachedAudioBuffer=await yarManAudioContext.decodeAudioData(bytes.slice(0));playCachedAudio();return;}catch(audioError){console.warn('Web Audio playback failed:',audioError);cachedAudioBuffer=null;}}
+   objectUrl=URL.createObjectURL(audioBlob);audioControl=document.createElement('audio');audioControl.controls=true;audioControl.preload='auto';audioControl.playbackRate=1;audioControl.defaultPlaybackRate=1;audioControl.playsInline=true;audioControl.setAttribute('playsinline','');audioControl.style.display='block';audioControl.style.width='100%';audioControl.style.marginTop='10px';button.insertAdjacentElement('afterend',audioControl);audioControl.src=objectUrl;audioControl.load();audioControl.onended=()=>{button.textContent='🔊 پخش دوباره';};button.textContent='صدا آماده شد';playCachedAudio();
+  }catch(error){console.error('Yar-Man TTS error:',error);button.textContent='خطا؛ دوباره تلاش کن';alert(error.name==='AbortError'?'دریافت صدا بیش از ۸۰ ثانیه طول کشید.':(error.message||'دریافت صدا انجام نشد.'));}
   finally{clearTimeout(timeoutId);loading=false;button.disabled=false;}
  };
  return button;
