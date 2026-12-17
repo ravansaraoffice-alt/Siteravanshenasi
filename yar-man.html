@@ -49,6 +49,17 @@ button:disabled{opacity:.6}
 <p class="mana-caption">سلام، من مانا هستم. خوشحالم که اینجام تا باهات صحبت کنم.</p>
 </section>
 
+<h2>گفتگو با یار من</h2>
+<div class="chat">
+<div id="messages"><div class="msg bot">سلام! من یار من هستم 🌱
+دوست داری امروز در چه کاری کمکت کنم؟</div></div>
+<div class="inputrow">
+<input id="question" placeholder="اینجا بنویس یا با میکروفون صحبت کن...">
+<button id="sendButton" onclick="send()">ارسال</button>
+<button id="micButton" type="button" onclick="toggleVoice()" aria-label="شروع صحبت">🎙️</button>
+</div>
+<div id="voiceStatus" style="font-size:11px;color:#a5b4fc;margin-top:9px;text-align:center">برای صحبت، میکروفون را بزن</div>
+
 <h2>دسترسی سریع</h2>
 <div class="grid">
 <div class="card" onclick="quick('گفتگو با هوش مصنوعی')"><strong>🤖 دستیار هوشمند</strong><span>گفتگو و پاسخ به پرسش‌ها</span></div>
@@ -61,16 +72,6 @@ button:disabled{opacity:.6}
 <div class="card" onclick="quick('ایده پردازی و تولید محتوا')"><strong>🎬 تولید محتوا</strong><span>ایده و نوشتن متن</span></div>
 </div>
 
-<h2>گفتگو با یار من</h2>
-<div class="chat">
-<div id="messages"><div class="msg bot">سلام! من یار من هستم 🌱
-دوست داری امروز در چه کاری کمکت کنم؟</div></div>
-<div class="inputrow">
-<input id="question" placeholder="اینجا بنویس یا با میکروفون صحبت کن...">
-<button id="sendButton" onclick="send()">ارسال</button>
-<button id="micButton" type="button" onclick="toggleVoice()" aria-label="شروع صحبت">🎙️</button>
-</div>
-<div id="voiceStatus" style="font-size:11px;color:#a5b4fc;margin-top:9px;text-align:center">برای صحبت، میکروفون را بزن</div>
 </div>
 <div class="note">یار من؛ همراه هوشمند شما<br>نسخهٔ اولیه</div>
 </div>
