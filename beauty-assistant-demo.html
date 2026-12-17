@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beauty Assistant — Demo</title>
+<style>
+:root{--bg:#f7f3f0;--card:#fff;--ink:#292321;--muted:#817773;--accent:#9a6b72;--line:#eee5e1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:24px 18px 18px;background:linear-gradient(135deg,#ead9d7,#f7eee9);text-align:center}
+h1{font-size:25px;margin:0 0 4px}header p{margin:0;color:#665956}
+main{max-width:760px;margin:20px auto;padding:0 14px 36px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 5px 22px #4b30200a}
+h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
+.lang{display:flex;gap:8px;justify-content:center;margin-top:14px}.lang button,.quick button{border:1px solid #d9c7c4;background:#fff;color:var(--ink);padding:8px 13px;border-radius:20px}
+.lang button.active{background:var(--accent);color:white;border-color:var(--accent)}
+.chat{height:270px;overflow:auto;background:#faf7f5;border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.msg{padding:10px 12px;border-radius:14px;max-width:88%;font-size:14px}.bot{background:#eee4e1;align-self:flex-start}.user{background:#9a6b72;color:white;align-self:flex-end}
+.quick{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.quick button{font-size:13px}
+form{display:grid;gap:10px}label{font-size:13px;color:#655b57}input,select,textarea{width:100%;padding:12px;border:1px solid #e2d8d3;border-radius:11px;background:white;color:var(--ink);font:inherit}
+.primary{background:var(--accent);color:white;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:600}
+.notice{background:#f8f0e9;padding:11px;border-radius:10px;font-size:12px;color:#705c53}
+#result{display:none;margin-top:10px;padding:12px;background:#edf5ee;border-radius:10px;color:#31583a}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px}
+</style>
+</head>
+<body>
+<header>
+<h1 id="brand">Beauty Assistant</h1>
+<p id="tagline">Asistenti virtual i sallonit tuaj të bukurisë</p>
+<div class="lang"><button class="active" data-lang="sq">Shqip</button><button data-lang="en">English</button><button data-lang="fa">فارسی</button></div>
+</header>
+<main>
+<section class="card">
+<h2 id="chatTitle">Pyet asistentin</h2>
+<div class="chat" id="chat" aria-live="polite"><div class="msg bot" id="welcome">Përshëndetje! 😊 Mund t'ju ndihmoj me shërbimet, çmimet dhe kërkesën për termin.</div></div>
+<div class="quick">
+<button data-q="services" id="q1">Shërbimet</button><button data-q="price" id="q2">Çmimet</button><button data-q="booking" id="q3">Rezervo termin</button>
+</div>
+<form id="chatForm"><input id="question" placeholder="Shkruani pyetjen tuaj…" autocomplete="off"><button class="primary" id="send">Dërgo</button></form>
+</section>
+<section class="card">
+<h2 id="bookingTitle">Kërkesë për termin</h2>
+<p class="muted" id="bookingSub">Plotësoni të dhënat. Salloni duhet ta konfirmojë termin.</p>
+<form id="bookingForm">
+<div><label id="serviceLabel" for="service">Shërbimi</label><select id="service"><option value="Manikyr">Manikyr</option><option value="Thonj me xhel">Thonj me xhel</option><option value="Qerpikë">Qerpikë</option><option value="Vetulla">Vetulla</option><option value="Tjetër">Tjetër</option></select></div>
+<div><label id="dateLabel" for="date">Data e preferuar</label><input id="date" type="date" required></div>
+<div><label id="timeLabel" for="time">Ora e preferuar</label><input id="time" type="time" required></div>
+<div><label id="contactLabel" for="contact">Telefon ose Instagram</label><input id="contact" required placeholder="+355… / @username"></div>
+<div><label id="extraLabel" for="extra">Shënim (opsionale)</label><textarea id="extra" rows="2"></textarea></div>
+<button class="primary" id="submitBooking">Dërgo kërkesën</button>
+</form>
+<div id="result"></div>
+<p class="notice" id="demoNote">DEMO: Kjo faqe nuk dërgon mesazhe dhe nuk konfirmon rezervime. Të dhënat ruhen vetëm në këtë pajisje për demonstrim.</p>
+</section>
+</main>
+<footer>Prototype demonstrues • Nuk është ende i lidhur me Instagram, WhatsApp ose një sistem real rezervimi.</footer>
+<script>
+const copy={
+sq:{tag:"Asistenti virtual i sallonit tuaj të bukurisë",chat:"Pyet asistentin",welcome:"Përshëndetje! 😊 Mund t'ju ndihmoj me shërbimet, çmimet dhe kërkesën për termin.",services:"Ofrojmë shërbime manikyri, thonj me xhel, qerpikë dhe vetulla. Zgjidhni shërbimin në formular për të kërkuar termin.",price:"Çmimet varen nga shërbimi dhe modeli. Na tregoni çfarë dëshironi dhe stafi do t'ju japë çmimin e saktë.",booking:"Mund të dërgoni një kërkesë për termin te formulari më poshtë. Stafi do ta konfirmojë.",unknown:"Faleminderit për mesazhin! Për këtë pyetje, stafi i sallonit do t'ju përgjigjet personalisht.",q1:"Shërbimet",q2:"Çmimet",q3:"Rezervo termin",placeholder:"Shkruani pyetjen tuaj…",send:"Dërgo",bookingTitle:"Kërkesë për termin",bookingSub:"Plotësoni të dhënat. Salloni duhet ta konfirmojë termin.",service:"Shërbimi",date:"Data e preferuar",time:"Ora e preferuar",contact:"Telefon ose Instagram",extra:"Shënim (opsionale)",submit:"Dërgo kërkesën",note:"DEMO: Kjo faqe nuk dërgon mesazhe dhe nuk konfirmon rezervime. Të dhënat ruhen vetëm në këtë pajisje për demonstrim.",success:"Kërkesa u ruajt në këtë pajisje. Ky është vetëm demonstrim; salloni nuk e ka marrë ende kërkesën.",you:"Ju"},
+en:{tag:"Your beauty salon's virtual assistant",chat:"Ask the assistant",welcome:"Hello! 😊 I can help with services, prices and appointment requests.",services:"We offer manicures, gel nails, lashes and brows. Choose a service in the form to request an appointment.",price:"Prices depend on the service and design. Tell us what you need and the salon team can provide an exact quote.",booking:"You can submit an appointment request using the form below. The salon team must confirm it.",unknown:"Thanks for your message! A member of the salon team will answer this question personally.",q1:"Services",q2:"Prices",q3:"Request appointment",placeholder:"Type your question…",send:"Send",bookingTitle:"Appointment request",bookingSub:"Fill in your details. The salon must confirm the appointment.",service:"Service",date:"Preferred date",time:"Preferred time",contact:"Phone or Instagram",extra:"Note (optional)",submit:"Send request",note:"DEMO: This page does not send messages or confirm bookings. Information is stored only on this device for demonstration.",success:"Your request was saved on this device. This is only a demo; the salon has not received it.",you:"You"},
+fa:{tag:"دستیار مجازی سالن زیبایی شما",chat:"از دستیار سؤال کنید",welcome:"سلام! 😊 درباره خدمات، قیمت‌ها و درخواست نوبت می‌توانم راهنمایی‌تان کنم.",services:"خدمات نمونه شامل مانیکور، ناخن ژلی، مژه و ابرو است. برای درخواست نوبت، خدمت موردنظر را در فرم انتخاب کنید.",price:"قیمت به نوع خدمت و مدل انتخابی بستگی دارد. جزئیات را بگویید تا کارکنان سالن قیمت دقیق را اعلام کنند.",booking:"می‌توانید از فرم پایین درخواست نوبت بفرستید. سالن باید آن را تأیید کند.",unknown:"از پیامتان ممنونیم! یکی از کارکنان سالن شخصاً پاسخ‌گوی این سؤال خواهد بود.",q1:"خدمات",q2:"قیمت‌ها",q3:"درخواست نوبت",placeholder:"سؤالتان را بنویسید…",send:"ارسال",bookingTitle:"درخواست نوبت",bookingSub:"اطلاعات را وارد کنید. نوبت باید توسط سالن تأیید شود.",service:"نوع خدمت",date:"تاریخ پیشنهادی",time:"ساعت پیشنهادی",contact:"تلفن یا آیدی اینستاگرام",extra:"توضیحات (اختیاری)",submit:"ثبت درخواست",note:"نسخه آزمایشی: این صفحه پیامی ارسال نمی‌کند و نوبت را تأیید نمی‌کند. اطلاعات فقط برای نمایش در همین دستگاه ذخیره می‌شود.",success:"درخواست در همین دستگاه ذخیره شد. این فقط یک دمو است و سالن هنوز آن را دریافت نکرده است.",you:"شما"}
+};
+let lang="sq";const $=id=>document.getElementById(id);
+function add(text,who="bot"){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight}
+function answer(q){const s=q.toLowerCase();if(/price|çmim|цена|قیمت/.test(s))return copy[lang].price;if(/service|shërb|خدمات/.test(s))return copy[lang].services;if(/book|termin|rezerv|نوبت/.test(s))return copy[lang].booking;return copy[lang].unknown}
+function setLang(l){lang=l;document.documentElement.lang=l;$("tagline").textContent=copy[l].tag;$("chatTitle").textContent=copy[l].chat;$("welcome").textContent=copy[l].welcome;$("q1").textContent=copy[l].q1;$("q2").textContent=copy[l].q2;$("q3").textContent=copy[l].q3;$("question").placeholder=copy[l].placeholder;$("send").textContent=copy[l].send;$("bookingTitle").textContent=copy[l].bookingTitle;$("bookingSub").textContent=copy[l].bookingSub;$("serviceLabel").textContent=copy[l].service;$("dateLabel").textContent=copy[l].date;$("timeLabel").textContent=copy[l].time;$("contactLabel").textContent=copy[l].contact;$("extraLabel").textContent=copy[l].extra;$("submitBooking").textContent=copy[l].submit;$("demoNote").textContent=copy[l].note;document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("active",b.dataset.lang===l));document.body.dir=l==="fa"?"rtl":"ltr"}
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=copy[lang][b.dataset.q==="services"?"q1":b.dataset.q==="price"?"q2":"q3"];add(q,"user");add(answer(q))});
+$("chatForm").onsubmit=e=>{e.preventDefault();const q=$("question").value.trim();if(!q)return;add(q,"user");add(answer(q));$("question").value=""};
+$("bookingForm").onsubmit=e=>{e.preventDefault();const req={service:$("service").value,date:$("date").value,time:$("time").value,contact:$("contact").value,extra:$("extra").value,created:new Date().toISOString()};const list=JSON.parse(localStorage.getItem("beautyDemoRequests")||"[]");list.push(req);localStorage.setItem("beautyDemoRequests",JSON.stringify(list));$("result").style.display="block";$("result").textContent=copy[lang].success};
+setLang("sq");
+</script>
+</body></html>
