@@ -3,6 +3,7 @@
  * Keeps the API key in the Worker secret DITFA_API_KEY.
  * This is a diagnostic first pass; Ditfa's exact Live multipart schema
  * must be confirmed against the provider's current API documentation.
+ * Build trigger: deploy this branch to the isolated test Worker only.
  */
 const ALLOWED_ORIGIN = "https://ravansaraoffice-alt.github.io";
 
