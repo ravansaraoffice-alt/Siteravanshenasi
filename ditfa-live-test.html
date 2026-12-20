@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>آزمایش صدای زنده مانا</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#101827;color:#f4f6fb;font-family:Tahoma,Arial,sans-serif;line-height:1.9}
+main{max-width:620px;margin:auto}.panel{background:#1b2940;border:1px solid #34445e;border-radius:16px;padding:18px;margin:14px 0}
+h1{font-size:22px;margin:4px 0 12px}p{color:#c6d1e2;font-size:14px}
+label{display:block;margin:12px 0 5px;font-size:14px}input,textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #52647f;background:#0d1728;color:white;font:16px Tahoma}
+textarea{min-height:110px;resize:vertical}button{width:100%;padding:14px;border:0;border-radius:10px;background:#d9b875;color:#182033;font-weight:bold;font-size:16px;margin-top:14px}
+button:disabled{opacity:.5}#status{white-space:pre-wrap;color:#f4d99e}#reply{white-space:pre-wrap;direction:rtl}audio{width:100%;margin-top:12px}
+.small{font-size:12px;color:#aab8ca}.warning{border-right:3px solid #d9b875;padding-right:10px}
+</style>
+</head>
+<body><main>
+<h1>آزمایش مستقل صدای زنده مانا</h1>
+<p>این صفحه فقط برای آزمایش Ditfa Live ساخته شده و به سایت اصلی یار من وصل نیست.</p>
+<div class="panel">
+<p class="warning">کلید API را فقط در همین صفحه وارد کن. کلید در این صفحه ذخیره نمی‌شود و با بستن صفحه پاک می‌شود. از کلیدی با سقف هزینه محدود استفاده کن و کلید را برای هیچ‌کس نفرست.</p>
+<label for="key">کلید Ditfa (sk-dp-…)</label>
+<input id="key" type="password" autocomplete="off" placeholder="کلید را اینجا وارد کن">
+<label for="prompt">متن آزمایش</label>
+<textarea id="prompt">سلام. من مانا هستم. خوشحالم که با شما صحبت می‌کنم. امروز دوست دارم بدانم حالتان چطور است و چه چیزی ذهنتان را مشغول کرده؟</textarea>
+<button id="go">شروع آزمایش صدا</button>
+</div>
+<div class="panel">
+<strong>وضعیت</strong><p id="status">آماده آزمایش</p>
+<strong>متن دریافتی</strong><p id="reply">هنوز پاسخی دریافت نشده است.</p>
+<audio id="player" controls></audio>
+<p class="small">اگر متن آمد ولی صدا پخش نشد، رویدادهای دریافتی و پیام خطا را بررسی می‌کنیم. این آزمایش هنوز صدای زنانه یا انتخاب صدا را تضمین نمی‌کند.</p>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let busy=false;
+$("go").addEventListener("click",async()=>{
+ if(busy)return;
+ const key=$("key").value.trim(), prompt=$("prompt").value.trim();
+ if(!key||!prompt){$("status").textContent="کلید و متن آزمایش را وارد کن.";return;}
+ busy=true;$("go").disabled=true;$("status").textContent="در حال اتصال به Ditfa Live…";$("reply").textContent="";$("player").removeAttribute("src");
+ try{
+  const form=new FormData();
+  form.append("model","ditfa/fa-live-v1");
+  form.append("text",prompt);
+  form.append("language","fa");
+  const res=await fetch("https://gateway.ditfa.com/v1/audio/live",{method:"POST",headers:{Authorization:"Bearer "+key},body:form});
+  if(!res.ok){const detail=await res.text();throw new Error("خطای "+res.status+" — "+detail.slice(0,700));}
+  if(!res.body)throw new Error("پاسخ جریانی از سرور دریافت نشد.");
+  const reader=res.body.getReader(),decoder=new TextDecoder();
+  let buffer="",reply="",audioParts=[],audioType="audio/mpeg",events=0;
+  while(true){
+   const {value,done}=await reader.read();
+   if(done)break;
+   buffer+=decoder.decode(value,{stream:true});
+   const lines=buffer.split(/\r?\n/);buffer=lines.pop()||"";
+   for(const line of lines){
+    const s=line.trim();if(!s)continue;
+    let obj;try{obj=JSON.parse(s);}catch{continue;}
+    events++;
+    const type=String(obj.type||obj.event||obj.kind||"").toLowerCase();
+    if(type==="delta"||type.includes("text")||typeof obj.delta==="string"){
+      const t=obj.delta||obj.text||obj.content||"";
+      if(t){reply+=t;$("reply").textContent=reply;}
+    } else if(type==="user"){
+      if(obj.text)$("status").textContent="صدای/متن ورودی دریافت شد؛ منتظر پاسخ مانا…";
+    } else if(type==="audio"||type.includes("audio")){
+      const b64=obj.audio||obj.data||obj.chunk;
+      if(typeof b64==="string"){
+       try{const raw=atob(b64);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);audioParts.push(bytes);if(obj.format==="wav")audioType="audio/wav";else if(obj.format==="mp3")audioType="audio/mpeg";}catch{}
+      }
+    } else if(type==="done"){ $("status").textContent="پاسخ پایان یافت."; }
+    if(obj.error)throw new Error(typeof obj.error==="string"?obj.error:JSON.stringify(obj.error));
+   }
+   $("status").textContent="در حال دریافت پاسخ زنده… ("+events+" رویداد)";
+  }
+  if(buffer.trim()){try{const obj=JSON.parse(buffer.trim());if(obj.delta){reply+=obj.delta;$("reply").textContent=reply;}}catch{}}
+  if(audioParts.length){const blob=new Blob(audioParts,{type:audioType});$("player").src=URL.createObjectURL(blob);$("status").textContent+="\nصدا دریافت شد؛ دکمه پخش را بزن.";}
+  else $("status").textContent+="\nجریان تمام شد، اما قطعه صوتی قابل تشخیصی دریافت نشد.";
+  if(!reply)$("reply").textContent="متن پاسخ در رویدادهای قابل تشخیص دریافت نشد؛ باید قالب رویداد را بررسی کنیم.";
+ }catch(e){$("status").textContent="آزمایش ناموفق بود:\n"+e.message;}
+ finally{busy=false;$("go").disabled=false;}
+});
+</script></body></html>
