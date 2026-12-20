@@ -3,6 +3,7 @@ export default {
   async fetch(request, env) {
     const allowedOrigin = "https://ravansaraoffice-alt.github.io";
     const origin = request.headers.get("Origin");
+    const ditfaTtsKey = ditfaTtsKey || env.DITFA_API_KEY;
 
     const headers = {
       "Content-Type": "application/json; charset=utf-8",
@@ -26,14 +27,14 @@ export default {
     if (request.method === "GET") {
       const url = new URL(request.url);
       if (url.searchParams.get("test") === "ditfa-tts") {
-        if (!env.DITFA_TTS_API_KEY) {
+        if (!ditfaTtsKey) {
           return new Response(JSON.stringify({ ok: false, stage: "secret_check", provider: "Ditfa", error: "DITFA_API_KEY is missing" }), { status: 503, headers });
         }
         try {
           const response = await fetch("https://gateway.ditfa.com/v1/audio/speech", {
             method: "POST",
             headers: {
-              "Authorization": "Bearer " + env.DITFA_TTS_API_KEY,
+              "Authorization": "Bearer " + ditfaTtsKey,
               "Content-Type": "application/json",
               "Accept": "audio/mpeg"
             },
@@ -203,7 +204,7 @@ export default {
         if (typeof originalText !== "string" || !originalText.trim() || originalText.length > 4500) {
           return new Response(JSON.stringify({ error: "متن برای پخش صدا خالی است یا از ۴۵۰۰ نویسه بیشتر است." }), { status: 400, headers });
         }
-        if (!env.DITFA_TTS_API_KEY) {
+        if (!ditfaTtsKey) {
           return new Response(JSON.stringify({ error: "کلید سرویس صدای Ditfa در سرور تنظیم نشده است." }), { status: 503, headers });
         }
 
@@ -213,7 +214,7 @@ export default {
           const response = await fetch("https://gateway.ditfa.com/v1/audio/speech", {
             method: "POST",
             headers: {
-              "Authorization": "Bearer " + env.DITFA_TTS_API_KEY,
+              "Authorization": "Bearer " + ditfaTtsKey,
               "Content-Type": "application/json",
               "Accept": "audio/mpeg"
             },
