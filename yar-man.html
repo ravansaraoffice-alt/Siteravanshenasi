@@ -178,7 +178,7 @@ async function send(){
   const data=await response.json();if(!response.ok)throw new Error(data.error||'ارتباط با سرور برقرار نشد.');
   const reply=data.reply||'پاسخی دریافت نشد.';waiting.textContent=reply;waiting.appendChild(createSpeakButton(reply));
  }catch(error){console.error(error);waiting.textContent='ارتباط با هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کن.';}
- button.disabled=false;box.scrollTop=box.scrollHeight;input.focus();
+ button.disabled=false;box.scrollTop=box.scrollHeight;
 }
 function createSpeakButton(text){
  const button=document.createElement('button');button.className='speak-button';button.textContent='🔊 دریافت صدا';
