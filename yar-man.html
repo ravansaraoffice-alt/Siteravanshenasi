@@ -353,24 +353,76 @@ async function yarWeather(city,lat,lon,tempId,descId){
 yarWeather('تهران',35.6892,51.3890,'weatherTehran','weatherTehranDesc');
 yarWeather('کرج',35.8400,50.9391,'weatherKaraj','weatherKarajDesc');
 
-let yarTracks=[],yarTrackIndex=0,yarObjectUrls=[];
-document.getElementById('musicFiles').addEventListener('change',function(){
- yarObjectUrls.forEach(URL.revokeObjectURL);yarObjectUrls=[];
+let yarTracks=[],yarTrackIndex=0,yarObjectUrls=[],yarCurrentObjectUrl=null;
+const yarMusicDBName='yarManMusicDB';
+function yarOpenMusicDB(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('ذخیره‌سازی در این مرورگر در دسترس نیست.'));return;}
+  const request=indexedDB.open(yarMusicDBName,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('library'))db.createObjectStore('library',{keyPath:'key'});};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('باز کردن حافظه موسیقی ناموفق بود.'));
+ });
+}
+async function yarSaveMusic(){
+ let db;
+ try{
+  db=await yarOpenMusicDB();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('library','readwrite');
+   tx.objectStore('library').put({key:'playlist',index:yarTrackIndex,tracks:yarTracks.map(file=>({name:file.name,type:file.type||'audio/mpeg',blob:file}))});
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('ذخیره آهنگ‌ها انجام نشد.'));
+  });
+  document.getElementById('musicNow').textContent='🎵 '+yarTracks.length+' آهنگ در گوشی ذخیره شد · '+yarTracks[yarTrackIndex].name;
+ }catch(error){
+  console.warn('Yar-Man music persistence:',error);
+  document.getElementById('musicNow').textContent='آهنگ انتخاب شد، اما ذخیره دائمی مرورگر ممکن نشد؛ فضای خالی گوشی را بررسی کن.';
+ }finally{if(db)db.close();}
+}
+async function yarRestoreMusic(){
+ let db;
+ try{
+  db=await yarOpenMusicDB();
+  const saved=await new Promise((resolve,reject)=>{
+   const tx=db.transaction('library','readonly'),req=tx.objectStore('library').get('playlist');
+   req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);
+  });
+  if(saved&&Array.isArray(saved.tracks)&&saved.tracks.length){
+   yarTracks=saved.tracks.map(item=>new File([item.blob],item.name,{type:item.type||item.blob.type||'audio/mpeg'}));
+   yarTrackIndex=Math.min(Math.max(0,Number(saved.index)||0),yarTracks.length-1);
+   yarLoadTrack();
+   document.getElementById('musicNow').textContent='🎵 '+yarTracks.length+' آهنگ ذخیره‌شده آماده است · '+yarTracks[yarTrackIndex].name;
+  }
+ }catch(error){console.warn('Yar-Man music restore:',error);}
+ finally{if(db)db.close();}
+}
+document.getElementById('musicFiles').addEventListener('change',async function(){
+ yarObjectUrls.forEach(URL.revokeObjectURL);yarObjectUrls=[];yarCurrentObjectUrl=null;
  const selected=Array.from(this.files||[]);
- const audioExtensions=/\.(mp3|m4a|aac|wav|aiff|aif|caf|ogg|flac|mp4)$/i;
+ const audioExtensions=/\\.(mp3|m4a|aac|wav|aiff|aif|caf|ogg|flac|mp4)$/i;
  yarTracks=selected.filter(file=>file.type.startsWith('audio/')||audioExtensions.test(file.name));yarTrackIndex=0;
- if(yarTracks.length)yarLoadTrack();
+ if(yarTracks.length){yarLoadTrack();await yarSaveMusic();}
  else document.getElementById('musicNow').textContent=selected.length?'فرمت فایل انتخاب‌شده صوتیِ پشتیبانی‌شده نیست. فایل MP3 یا M4A انتخاب کن.':'هنوز آهنگی انتخاب نشده است.';
 });
 function yarLoadTrack(){
- if(!yarTracks.length)return;const file=yarTracks[yarTrackIndex],url=URL.createObjectURL(file);yarObjectUrls.push(url);
- const player=document.getElementById('musicPlayer');player.src=url;player.load();
+ if(!yarTracks.length)return;
+ if(yarCurrentObjectUrl){URL.revokeObjectURL(yarCurrentObjectUrl);yarObjectUrls=yarObjectUrls.filter(url=>url!==yarCurrentObjectUrl);}
+ const file=yarTracks[yarTrackIndex],url=URL.createObjectURL(file);yarCurrentObjectUrl=url;yarObjectUrls.push(url);
+ const player=document.getElementById('musicPlayer');player.pause();player.src=url;player.load();
  document.getElementById('musicNow').textContent='آهنگ '+(yarTrackIndex+1)+' از '+yarTracks.length+' · '+file.name;
 }
-function yarPlayPause(){const p=document.getElementById('musicPlayer');if(!p.src){if(yarTracks.length)yarLoadTrack();else{document.getElementById('musicNow').textContent='ابتدا فایل صوتی انتخاب کن.';return}}if(p.paused)p.play().catch(()=>{});else p.pause()}
-function yarNextTrack(){if(!yarTracks.length)return;yarTrackIndex=(yarTrackIndex+1)%yarTracks.length;yarLoadTrack();document.getElementById('musicPlayer').play().catch(()=>{})}
+function yarPlayPause(){
+ const p=document.getElementById('musicPlayer');
+ if(!p.src){if(yarTracks.length)yarLoadTrack();else{document.getElementById('musicNow').textContent='ابتدا فایل صوتی انتخاب کن.';return;}}
+ if(p.paused)p.play().catch(()=>{document.getElementById('musicNow').textContent='پخش این فایل ممکن نشد؛ دوباره انتخابش کن.';});else p.pause();
+}
+async function yarNextTrack(){
+ if(!yarTracks.length)return;
+ yarTrackIndex=(yarTrackIndex+1)%yarTracks.length;yarLoadTrack();
+ try{await yarSaveMusic();}catch(e){}
+ document.getElementById('musicPlayer').play().catch(()=>{});
+}
 document.getElementById('musicPlayer').addEventListener('ended',yarNextTrack);
-
+yarRestoreMusic();
 </script>
 </body>
 </html>
