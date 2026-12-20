@@ -133,7 +133,7 @@ button:disabled{opacity:.6}
 <section class="feature-panel">
  <div class="feature-title">🎵 موسیقی من</div>
  <div class="market-info">فایل‌های صوتی مجاز خودت را از گوشی انتخاب کن.</div>
- <input id="musicFiles" class="music-file" type="file" accept="audio/*" multiple>
+ <input id="musicFiles" class="music-file" type="file" multiple>
  <div id="musicNow" class="music-now">هنوز آهنگی انتخاب نشده است.</div>
  <audio id="musicPlayer" controls playsinline style="width:100%;margin-top:10px"></audio>
  <div class="music-controls"><button type="button" onclick="yarPlayPause()">پخش / توقف</button><button type="button" onclick="yarNextTrack()">آهنگ بعدی</button></div>
@@ -263,7 +263,8 @@ function yarUpdateClock(){
  document.getElementById("yarClock").innerText=new Intl.DateTimeFormat("fa-IR",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);
  const p=new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(now);
  const v={};p.forEach(x=>{if(x.type!=="literal")v[x.type]=Number(x.value)});
- const weekday=new Intl.DateTimeFormat("fa-IR",{weekday:"long"}).format(now);\n document.getElementById("yarDate").innerText=weekday+"، "+v.day+" "+yarMonths[v.month-1]+" "+v.year;
+ const weekday=new Intl.DateTimeFormat("fa-IR",{weekday:"long"}).format(now);
+ document.getElementById("yarDate").innerText=weekday+"، "+v.day+" "+yarMonths[v.month-1]+" "+v.year;
 }
 yarUpdateClock();setInterval(yarUpdateClock,1000);
 function yarFormatPrice(v){return new Intl.NumberFormat("fa-IR",{maximumFractionDigits:2}).format(v)}
@@ -354,8 +355,12 @@ yarWeather('کرج',35.8400,50.9391,'weatherKaraj','weatherKarajDesc');
 
 let yarTracks=[],yarTrackIndex=0,yarObjectUrls=[];
 document.getElementById('musicFiles').addEventListener('change',function(){
- yarObjectUrls.forEach(URL.revokeObjectURL);yarObjectUrls=[];yarTracks=Array.from(this.files||[]);yarTrackIndex=0;
- if(yarTracks.length)yarLoadTrack();else document.getElementById('musicNow').textContent='هنوز آهنگی انتخاب نشده است.';
+ yarObjectUrls.forEach(URL.revokeObjectURL);yarObjectUrls=[];
+ const selected=Array.from(this.files||[]);
+ const audioExtensions=/\.(mp3|m4a|aac|wav|aiff|aif|caf|ogg|flac|mp4)$/i;
+ yarTracks=selected.filter(file=>file.type.startsWith('audio/')||audioExtensions.test(file.name));yarTrackIndex=0;
+ if(yarTracks.length)yarLoadTrack();
+ else document.getElementById('musicNow').textContent=selected.length?'فرمت فایل انتخاب‌شده صوتیِ پشتیبانی‌شده نیست. فایل MP3 یا M4A انتخاب کن.':'هنوز آهنگی انتخاب نشده است.';
 });
 function yarLoadTrack(){
  if(!yarTracks.length)return;const file=yarTracks[yarTrackIndex],url=URL.createObjectURL(file);yarObjectUrls.push(url);
