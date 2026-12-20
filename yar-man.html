@@ -263,7 +263,7 @@ function yarUpdateClock(){
  document.getElementById("yarClock").innerText=new Intl.DateTimeFormat("fa-IR",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);
  const p=new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(now);
  const v={};p.forEach(x=>{if(x.type!=="literal")v[x.type]=Number(x.value)});
- document.getElementById("yarDate").innerText="امروز: "+v.day+" "+yarMonths[v.month-1]+" "+v.year;
+ const weekday=new Intl.DateTimeFormat("fa-IR",{weekday:"long"}).format(now);\n document.getElementById("yarDate").innerText=weekday+"، "+v.day+" "+yarMonths[v.month-1]+" "+v.year;
 }
 yarUpdateClock();setInterval(yarUpdateClock,1000);
 function yarFormatPrice(v){return new Intl.NumberFormat("fa-IR",{maximumFractionDigits:2}).format(v)}
