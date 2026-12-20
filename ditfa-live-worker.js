@@ -21,6 +21,10 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const headers = cors(origin);
 
+    if (origin && origin !== ALLOWED_ORIGIN) {
+      return new Response("Forbidden", { status: 403 });
+    }
+
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers });
     }
