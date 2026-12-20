@@ -3,7 +3,7 @@ export default {
   async fetch(request, env) {
     const allowedOrigin = "https://ravansaraoffice-alt.github.io";
     const origin = request.headers.get("Origin");
-    const ditfaTtsKey = ditfaTtsKey || env.DITFA_API_KEY;
+    const ditfaTtsKey = env.DITFA_TTS_API_KEY || env.DITFA_API_KEY;
 
     const headers = {
       "Content-Type": "application/json; charset=utf-8",
