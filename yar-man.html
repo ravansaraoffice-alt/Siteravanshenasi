@@ -51,6 +51,29 @@ button:disabled{opacity:.6}
 .market-dot{fill:#f8fafc;stroke:#38bdf8;stroke-width:2}
 .market-label{fill:#94a3b8;font-size:9px}
 
+
+/* بخش‌های تکمیلی یار من */
+.feature-panel{background:#172033;border:1px solid #263449;border-radius:18px;padding:15px;margin:0 0 16px}
+.feature-title{font-size:16px;font-weight:bold;margin:0 0 12px}
+.task-row{display:flex;align-items:center;gap:9px;background:#0f172a;border:1px solid #334155;border-radius:11px;padding:10px;margin-top:8px;font-size:13px}
+.task-row.done .task-text{text-decoration:line-through;color:#94a3b8}
+.task-text{flex:1;overflow-wrap:anywhere}
+.task-delete{background:#7f1d1d;padding:7px 10px}
+.task-add{display:flex;gap:8px}
+.task-add input,.music-file{width:100%;background:#0b1120;color:#e2e8f0;border:1px solid #475569;border-radius:11px;padding:11px;font:14px Tahoma}
+.weather-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.weather-city{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;text-align:center}
+.weather-temp{font-size:25px;color:#38bdf8;font-weight:bold;margin:8px 0}
+.weather-desc,.weather-meta{font-size:11px;color:#cbd5e1;line-height:1.9}
+.quote-panel{text-align:center;background:linear-gradient(135deg,#312e81,#164e63)}
+.quote-text{font-size:15px;line-height:2;color:#f8fafc}
+.quote-author{font-size:11px;color:#cbd5e1;margin-top:8px}
+.insta-link{display:block;text-align:center;text-decoration:none;background:#312e81;color:white;padding:13px;border-radius:12px;font-size:13px}
+.music-controls{display:flex;gap:8px;align-items:center;margin-top:10px}
+.music-controls button{flex:1}
+.music-now{font-size:12px;color:#cbd5e1;line-height:2;margin-top:8px;overflow-wrap:anywhere}
+@media(max-width:360px){.weather-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -83,17 +106,43 @@ button:disabled{opacity:.6}
 </div>
 <div id="voiceStatus" style="font-size:11px;color:#a5b4fc;margin-top:9px;text-align:center">برای صحبت، میکروفون را بزن</div>
 
-<h2>دسترسی سریع</h2>
-<div class="grid">
-<div class="card" onclick="quick('گفتگو با هوش مصنوعی')"><strong>🤖 دستیار هوشمند</strong><span>گفتگو و پاسخ به پرسش‌ها</span></div>
-<div class="card" onclick="quick('اخبار ایران')"><strong>📰 اخبار ایران</strong><span>خبرهای روز</span></div>
-<div class="card" onclick="quick('قیمت دلار و طلا')"><strong>💵 دلار و طلا</strong><span>قیمت‌های روز بازار</span></div>
-<div class="card" onclick="quick('آب و هوای تهران و کرج')"><strong>🌤 هواشناسی</strong><span>تهران و کرج</span></div>
-<div class="card" onclick="quick('تبدیل ارز و ماشین حساب')"><strong>🧮 ماشین حساب</strong><span>محاسبات و تبدیل ارز</span></div>
-<div class="card" onclick="quick('مدیریت کارهای روزانه')"><strong>📋 کارهای من</strong><span>برنامه‌ریزی و یادآوری</span></div>
-<div class="card" onclick="quick('آموزش هوش مصنوعی')"><strong>🎓 آموزش</strong><span>یادگیری قدم به قدم</span></div>
-<div class="card" onclick="quick('ایده پردازی و تولید محتوا')"><strong>🎬 تولید محتوا</strong><span>ایده و نوشتن متن</span></div>
+
 </div>
+
+<section class="feature-panel" id="myTasksPanel">
+ <div class="feature-title">📋 کارهای من</div>
+ <div class="task-add"><input id="taskInput" maxlength="120" placeholder="کار جدید را بنویس..."><button type="button" onclick="yarAddTask()">افزودن</button></div>
+ <div id="taskList"><div class="market-info">هنوز کاری ثبت نشده است.</div></div>
+</section>
+
+<section class="feature-panel" id="weatherPanel">
+ <div class="feature-title">🌤 هواشناسی تهران و کرج</div>
+ <div class="weather-grid">
+  <div class="weather-city"><strong>تهران</strong><div id="weatherTehran" class="weather-temp">--°</div><div id="weatherTehranDesc" class="weather-desc">در حال دریافت...</div></div>
+  <div class="weather-city"><strong>کرج</strong><div id="weatherKaraj" class="weather-temp">--°</div><div id="weatherKarajDesc" class="weather-desc">در حال دریافت...</div></div>
+ </div>
+ <div class="market-info" style="margin-top:9px">اطلاعات هواشناسی از Open-Meteo</div>
+</section>
+
+<section class="feature-panel quote-panel">
+ <div class="feature-title">✨ جمله الهام‌بخش امروز</div>
+ <div id="dailyQuote" class="quote-text"></div>
+ <div class="quote-author">یک یادآوری کوچک برای امروز</div>
+</section>
+
+<section class="feature-panel">
+ <div class="feature-title">🎵 موسیقی من</div>
+ <div class="market-info">فایل‌های صوتی مجاز خودت را از گوشی انتخاب کن.</div>
+ <input id="musicFiles" class="music-file" type="file" accept="audio/*" multiple>
+ <div id="musicNow" class="music-now">هنوز آهنگی انتخاب نشده است.</div>
+ <audio id="musicPlayer" controls playsinline style="width:100%;margin-top:10px"></audio>
+ <div class="music-controls"><button type="button" onclick="yarPlayPause()">پخش / توقف</button><button type="button" onclick="yarNextTrack()">آهنگ بعدی</button></div>
+</section>
+
+<section class="feature-panel">
+ <div class="feature-title">📷 روایت آدم‌ها</div>
+ <a class="insta-link" href="https://www.instagram.com/revayatadamha/" target="_blank" rel="noopener">مشاهده صفحه اینستاگرام</a>
+</section>
 
 <section class="market-panel">
 <div class="market-heading">💹 قیمت دلار و طلای ۱۸ عیار</div>
@@ -256,6 +305,66 @@ yarLoadPrice("gold-18k","yarGold","yarGoldStatus","yarGoldChange");
 yarLoadHistory("usd","yarDollarChart","yarDollarInfo");
 yarLoadHistory("gold-18k","yarGoldChart","yarGoldInfo");
 setInterval(()=>{yarLoadPrice("usd","yarDollar","yarDollarStatus","yarDollarChange");yarLoadPrice("gold-18k","yarGold","yarGoldStatus","yarGoldChange")},600000);
+
+
+/* ابزارهای روزانه */
+const yarTaskKey='yarManTasks';
+function yarGetTasks(){try{return JSON.parse(localStorage.getItem(yarTaskKey)||'[]')}catch(e){return[]}}
+function yarSaveTasks(items){localStorage.setItem(yarTaskKey,JSON.stringify(items))}
+function yarRenderTasks(){
+ const list=document.getElementById('taskList'),items=yarGetTasks();
+ if(!items.length){list.innerHTML='<div class="market-info">هنوز کاری ثبت نشده است. اولین کارت را اضافه کن 🌱</div>';return}
+ list.innerHTML='';
+ items.forEach((item,index)=>{
+  const row=document.createElement('div');row.className='task-row'+(item.done?' done':'');
+  const check=document.createElement('input');check.type='checkbox';check.checked=!!item.done;check.setAttribute('aria-label','انجام شد');check.onchange=()=>{const a=yarGetTasks();a[index].done=check.checked;yarSaveTasks(a);yarRenderTasks()};
+  const label=document.createElement('span');label.className='task-text';label.textContent=item.text;
+  const del=document.createElement('button');del.className='task-delete';del.type='button';del.textContent='حذف';del.onclick=()=>{const a=yarGetTasks();a.splice(index,1);yarSaveTasks(a);yarRenderTasks()};
+  row.append(check,label,del);list.appendChild(row);
+ });
+}
+function yarAddTask(){
+ const input=document.getElementById('taskInput'),value=input.value.trim();if(!value)return;
+ const items=yarGetTasks();items.push({text:value,done:false,createdAt:Date.now()});yarSaveTasks(items);input.value='';yarRenderTasks();
+}
+document.getElementById('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')yarAddTask()});
+yarRenderTasks();
+
+const yarQuotes=[
+ 'قرار نیست همه‌چیز را امروز حل کنی؛ فقط قدم بعدی را بردار.',
+ 'آرام پیش رفتن هم پیش رفتن است.',
+ 'هر روز فرصتی تازه برای ساختن چیزی بهتر است.',
+ 'به خودت فرصت بده؛ رشد، زمان می‌خواهد.',
+ 'گاهی شجاعت یعنی دوباره و آرام شروع کردن.',
+ 'لازم نیست کامل باشی؛ کافی است ادامه بدهی.'
+];
+document.getElementById('dailyQuote').textContent=yarQuotes[Math.floor(Date.now()/86400000)%yarQuotes.length];
+
+async function yarWeather(city,lat,lon,tempId,descId){
+ try{
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto';
+  const response=await fetch(url);if(!response.ok)throw new Error('weather');const data=await response.json(),w=data.current;
+  const codes={0:'آسمان صاف',1:'عمدتاً صاف',2:'نیمه‌ابری',3:'ابری',45:'مه‌آلود',48:'مه یخ‌زده',51:'نم‌نم باران',53:'باران ریز',55:'باران ریز شدید',61:'باران',63:'بارندگی متوسط',65:'بارندگی شدید',71:'برف',73:'برف متوسط',75:'برف سنگین',80:'رگبار',81:'رگبار متوسط',82:'رگبار شدید',95:'رعدوبرق'};
+  document.getElementById(tempId).textContent=Math.round(w.temperature_2m)+'°C';
+  document.getElementById(descId).textContent=(codes[w.weather_code]||'وضعیت هوا')+' · حس‌دمای '+Math.round(w.apparent_temperature)+'° · رطوبت '+w.relative_humidity_2m+'٪ · باد '+w.wind_speed_10m+' km/h';
+ }catch(e){document.getElementById(tempId).textContent='—';document.getElementById(descId).textContent='اطلاعات هوا فعلاً در دسترس نیست.'}
+}
+yarWeather('تهران',35.6892,51.3890,'weatherTehran','weatherTehranDesc');
+yarWeather('کرج',35.8400,50.9391,'weatherKaraj','weatherKarajDesc');
+
+let yarTracks=[],yarTrackIndex=0,yarObjectUrls=[];
+document.getElementById('musicFiles').addEventListener('change',function(){
+ yarObjectUrls.forEach(URL.revokeObjectURL);yarObjectUrls=[];yarTracks=Array.from(this.files||[]);yarTrackIndex=0;
+ if(yarTracks.length)yarLoadTrack();else document.getElementById('musicNow').textContent='هنوز آهنگی انتخاب نشده است.';
+});
+function yarLoadTrack(){
+ if(!yarTracks.length)return;const file=yarTracks[yarTrackIndex],url=URL.createObjectURL(file);yarObjectUrls.push(url);
+ const player=document.getElementById('musicPlayer');player.src=url;player.load();
+ document.getElementById('musicNow').textContent='آهنگ '+(yarTrackIndex+1)+' از '+yarTracks.length+' · '+file.name;
+}
+function yarPlayPause(){const p=document.getElementById('musicPlayer');if(!p.src){if(yarTracks.length)yarLoadTrack();else{document.getElementById('musicNow').textContent='ابتدا فایل صوتی انتخاب کن.';return}}if(p.paused)p.play().catch(()=>{});else p.pause()}
+function yarNextTrack(){if(!yarTracks.length)return;yarTrackIndex=(yarTrackIndex+1)%yarTracks.length;yarLoadTrack();document.getElementById('musicPlayer').play().catch(()=>{})}
+document.getElementById('musicPlayer').addEventListener('ended',yarNextTrack);
 
 </script>
 </body>
