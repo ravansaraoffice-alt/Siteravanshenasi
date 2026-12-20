@@ -1,15 +1,10 @@
 {
-  "name": "little-sun-d077",
-  "main": "cloudflareworker.js",
+  "name": "steep-water-528c",
+  "main": "ditfa-live-worker.js",
   "compatibility_date": "2026-12-12",
   "keep_vars": true,
   "ai": {
     "binding": "AI"
-  },
-  "secrets": {
-    "required": [
-      "ELEVENLABS_API_KEY"
-    ]
   },
   "observability": {
     "logs": {
