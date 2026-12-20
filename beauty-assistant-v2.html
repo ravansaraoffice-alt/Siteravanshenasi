@@ -45,5 +45,5 @@ document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>applyLanguage(
 document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>add(answer(b.dataset.q)));
 $("chatForm").onsubmit=e=>{e.preventDefault();let q=$("question").value.trim();if(!q)return;add(q,"user");let x=q.toLowerCase();add(answer(/قیمت|price|çmim|cost/.test(x)?"price":/خدمت|service|shërb/.test(x)?"services":/نوبت|book|termin|rezerv/.test(x)?"booking":"services"));$("question").value=""};
 $("bookingForm").onsubmit=e=>{e.preventDefault();let req={country:profile.country,service:serviceName(profile.services?.[Number($("service").value)]||{}),date:$("dateISO").value,time:$("time").value,contact:$("contact").value,extra:$("extra").value,created:new Date().toISOString()};let a=JSON.parse(localStorage.getItem(REQ)||"[]");a.push(req);localStorage.setItem(REQ,JSON.stringify(a));$("result").style.display="block";$("result").textContent=T[lang].success};
-$("brand").textContent=profile.name||"دستیار سالن زیبایی";$("tagline").textContent=profile.tagline?.[lang]||T[lang].tag;applyLanguage("fa");
+const defaultLanguage={IR:"fa",GB:"en",AL:"sq"}[profile.country]||"fa";$("brand").textContent=profile.name||"دستیار سالن زیبایی";$("tagline").textContent=profile.tagline?.[defaultLanguage]||T[defaultLanguage].tag;applyLanguage(defaultLanguage);
 </script></body></html>
