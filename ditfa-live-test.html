@@ -18,9 +18,7 @@ button:disabled{opacity:.5}#status{white-space:pre-wrap;color:#f4d99e}#reply{whi
 <h1>آزمایش مستقل صدای زنده مانا</h1>
 <p>این صفحه فقط برای آزمایش Ditfa Live ساخته شده و به سایت اصلی یار من وصل نیست.</p>
 <div class="panel">
-<p class="warning">کلید API را فقط در همین صفحه وارد کن. کلید در این صفحه ذخیره نمی‌شود و با بستن صفحه پاک می‌شود. از کلیدی با سقف هزینه محدود استفاده کن و کلید را برای هیچ‌کس نفرست.</p>
-<label for="key">کلید Ditfa (sk-dp-…)</label>
-<input id="key" type="password" autocomplete="off" placeholder="کلید را اینجا وارد کن">
+<p class="warning">کلید Ditfa در بخش امن Worker نگهداری می‌شود و در این صفحه نمایش داده یا ارسال مستقیم نمی‌شود.</p>
 <label for="prompt">متن آزمایش</label>
 <textarea id="prompt">سلام. من مانا هستم. خوشحالم که با شما صحبت می‌کنم. امروز دوست دارم بدانم حالتان چطور است و چه چیزی ذهنتان را مشغول کرده؟</textarea>
 <button id="go">شروع آزمایش صدا</button>
@@ -37,15 +35,11 @@ const $=id=>document.getElementById(id);
 let busy=false;
 $("go").addEventListener("click",async()=>{
  if(busy)return;
- const key=$("key").value.trim(), prompt=$("prompt").value.trim();
- if(!key||!prompt){$("status").textContent="کلید و متن آزمایش را وارد کن.";return;}
+ const prompt=$("prompt").value.trim();
+ if(!prompt){$("status").textContent="متن آزمایش را وارد کن.";return;}
  busy=true;$("go").disabled=true;$("status").textContent="در حال اتصال به Ditfa Live…";$("reply").textContent="";$("player").removeAttribute("src");
  try{
-  const form=new FormData();
-  form.append("model","ditfa/fa-live-v1");
-  form.append("text",prompt);
-  form.append("language","fa");
-  const res=await fetch("https://gateway.ditfa.com/v1/audio/live",{method:"POST",headers:{Authorization:"Bearer "+key},body:form});
+  const res=await fetch("https://steep-water-528c.ravansaraoffice.workers.dev/live",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:prompt})});
   if(!res.ok){const detail=await res.text();throw new Error("خطای "+res.status+" — "+detail.slice(0,700));}
   if(!res.body)throw new Error("پاسخ جریانی از سرور دریافت نشد.");
   const reader=res.body.getReader(),decoder=new TextDecoder();
