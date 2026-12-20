@@ -1,0 +1,14 @@
+{
+  "name": "یار من | دستیار هوشمند",
+  "short_name": "یار من",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./yar-man.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#17133d",
+  "icons": [
+    { "src": "./mana-icon.jpg?v=1", "sizes": "120x120", "type": "image/jpeg", "purpose": "any" }
+  ]
+}
