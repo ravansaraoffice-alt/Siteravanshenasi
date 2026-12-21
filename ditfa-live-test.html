@@ -54,16 +54,18 @@ $("go").addEventListener("click",async()=>{
     let obj;try{obj=JSON.parse(s);}catch{continue;}
     events++;
     const type=String(obj.type||obj.event||obj.kind||"").toLowerCase();
-    if(type==="delta"||type.includes("text")||typeof obj.delta==="string"){
+    // Audio events must be checked before text deltas: some streams carry audio in "delta".
+    if(type.includes("audio")){
+      const payload=obj.audio||obj.audio_base64||obj.data||obj.chunk||obj.delta;
+      const b64=typeof payload==="string"?payload:(payload&&typeof payload.base64==="string"?payload.base64:"");
+      if(b64){
+       try{const raw=atob(b64.replace(/^data:audio\\/[^;]+;base64,/,""));const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);audioParts.push(bytes);const fmt=String(obj.format||obj.mime_type||obj.content_type||"").toLowerCase();if(fmt.includes("wav"))audioType="audio/wav";else if(fmt.includes("pcm"))audioType="audio/pcm";else if(fmt.includes("ogg"))audioType="audio/ogg";else if(fmt.includes("mpeg")||fmt.includes("mp3"))audioType="audio/mpeg";}catch{}
+      }
+    } else if(type==="delta"||type.includes("text")||typeof obj.delta==="string"){
       const t=obj.delta||obj.text||obj.content||"";
       if(t){reply+=t;$("reply").textContent=reply;}
     } else if(type==="user"){
       if(obj.text)$("status").textContent="صدای/متن ورودی دریافت شد؛ منتظر پاسخ مانا…";
-    } else if(type==="audio"||type.includes("audio")){
-      const b64=obj.audio||obj.data||obj.chunk;
-      if(typeof b64==="string"){
-       try{const raw=atob(b64);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);audioParts.push(bytes);if(obj.format==="wav")audioType="audio/wav";else if(obj.format==="mp3")audioType="audio/mpeg";}catch{}
-      }
     } else if(type==="done"){ $("status").textContent="پاسخ پایان یافت."; }
     if(obj.error)throw new Error(typeof obj.error==="string"?obj.error:JSON.stringify(obj.error));
    }
