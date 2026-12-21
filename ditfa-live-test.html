@@ -24,6 +24,28 @@ button:disabled{opacity:.5}#status{white-space:pre-wrap;color:#f4d99e}#reply{whi
 <script>
 const $=id=>document.getElementById(id);
 let busy=false;
+function audioBytes(value,depth=0){
+ if(depth>5||value==null)return null;
+ if(Array.isArray(value)&&value.length&&value.every(n=>Number.isInteger(n)&&n>=0&&n<=255))return new Uint8Array(value);
+ if(typeof value==="string"){
+  let s=value.trim();
+  if(/^https?:\/\//i.test(s))return null;
+  s=s.replace(/^data:audio\/[^,]*;base64,/i,"").replace(/^base64,/i,"").replace(/\s/g,"");
+  if(s.length<80||!/^[A-Za-z0-9+/]+={0,2}$/.test(s))return null;
+  try{const raw=atob(s),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}catch{return null;}
+ }
+ if(typeof value==="object"){
+  for(const k of ["base64","audio_base64","audio","audio_data","data","chunk","payload","content"]){
+   if(value[k]!==undefined){const found=audioBytes(value[k],depth+1);if(found)return found;}
+  }
+ }
+ return null;
+}
+function textValue(v){
+ if(typeof v==="string")return v;
+ if(v&&typeof v==="object")return v.text||v.content||v.value||"";
+ return "";
+}
 $("go").addEventListener("click",async()=>{
  if(busy)return;
  const prompt=$("prompt").value.trim();
@@ -34,32 +56,42 @@ $("go").addEventListener("click",async()=>{
   if(!res.ok){const detail=await res.text();throw new Error("خطای "+res.status+" — "+detail.slice(0,700));}
   if(!res.body)throw new Error("پاسخ جریانی از سرور دریافت نشد.");
   const reader=res.body.getReader(),decoder=new TextDecoder();
-  let buffer="",reply="",audioParts=[],audioType="audio/mpeg",events=0;
+  let buffer="",reply="",audioParts=[],audioType="audio/mpeg",events=0,audioEvents=0,totalAudio=0;
+  function handleLine(line){
+   let s=line.trim();if(!s||s.startsWith(":")||s.startsWith("event:"))return;
+   if(s.startsWith("data:"))s=s.slice(5).trim();
+   if(!s||s==="[DONE]")return;
+   let obj;try{obj=JSON.parse(s);}catch{return;}
+   events++;
+   const type=String(obj.type||obj.event||obj.kind||"").toLowerCase();
+   if(type.includes("audio")||obj.audio!==undefined||obj.audio_base64!==undefined||obj.audio_data!==undefined){
+    audioEvents++;
+    const candidate=obj.audio??obj.audio_base64??obj.audio_data??obj.data??obj.chunk??obj.payload??obj;
+    const bytes=audioBytes(candidate);
+    if(bytes){audioParts.push(bytes);totalAudio+=bytes.length;}
+    const fmt=String(obj.format||obj.mime_type||obj.content_type||obj.encoding||"").toLowerCase();
+    if(fmt.includes("wav"))audioType="audio/wav";else if(fmt.includes("ogg"))audioType="audio/ogg";else if(fmt.includes("mp3")||fmt.includes("mpeg"))audioType="audio/mpeg";
+   }
+   const delta=textValue(obj.delta);
+   const txt=delta||textValue(obj.text)||((type.includes("text")||type==="delta")?textValue(obj.content):"");
+   if(txt){reply+=txt;$("reply").textContent=reply;}
+   if(obj.error)throw new Error(typeof obj.error==="string"?obj.error:JSON.stringify(obj.error));
+  }
   while(true){
    const {value,done}=await reader.read();if(done)break;
    buffer+=decoder.decode(value,{stream:true});
    const lines=buffer.split(/\r?\n/);buffer=lines.pop()||"";
-   for(const line of lines){
-    const s=line.trim();if(!s)continue;let obj;try{obj=JSON.parse(s);}catch{continue;}
-    events++;const type=String(obj.type||obj.event||obj.kind||"").toLowerCase();
-    if(type.includes("audio")){
-     const payload=obj.audio||obj.audio_base64||obj.data||obj.chunk||obj.delta;
-     const b64=typeof payload==="string"?payload:(payload&&typeof payload.base64==="string"?payload.base64:"");
-     if(b64){try{const raw=atob(b64.replace(/^data:audio\/[^;]+;base64,/,""));const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);audioParts.push(bytes);
-      const fmt=String(obj.format||obj.mime_type||obj.content_type||"").toLowerCase();if(fmt.includes("wav"))audioType="audio/wav";else if(fmt.includes("ogg"))audioType="audio/ogg";else if(fmt.includes("mpeg")||fmt.includes("mp3"))audioType="audio/mpeg";
-     }catch{}}
-    }else if(type==="delta"||type.includes("text")||typeof obj.delta==="string"){
-     const t=obj.delta||obj.text||obj.content||"";if(t){reply+=t;$("reply").textContent=reply;}
-    }else if(type==="user"){if(obj.text)$("status").textContent="ورودی دریافت شد؛ منتظر پاسخ مانا…";}
-    else if(type==="done"){$("status").textContent="پاسخ پایان یافت.";}
-    if(obj.error)throw new Error(typeof obj.error==="string"?obj.error:JSON.stringify(obj.error));
-   }
+   for(const line of lines)handleLine(line);
    $("status").textContent="در حال دریافت پاسخ زنده… ("+events+" رویداد)";
   }
-  if(buffer.trim()){try{const obj=JSON.parse(buffer.trim());const t=obj.delta||obj.text||"";if(t){reply+=t;$("reply").textContent=reply;}}catch{}}
-  if(audioParts.length){$("player").src=URL.createObjectURL(new Blob(audioParts,{type:audioType}));$("status").textContent+="\nصدا دریافت شد؛ دکمه پخش را بزن.";}
-  else $("status").textContent+="\nجریان تمام شد، اما قطعه صوتی قابل تشخیصی دریافت نشد.";
-  if(!reply)$("reply").textContent="متن پاسخ در رویدادهای قابل تشخیص دریافت نشد؛ باید قالب رویداد را بررسی کنیم.";
+  if(buffer.trim())handleLine(buffer);
+  if(audioParts.length){
+   $("player").src=URL.createObjectURL(new Blob(audioParts,{type:audioType}));
+   $("status").textContent="پاسخ تمام شد. "+audioEvents+" رویداد صوتی و "+totalAudio+" بایت صدا دریافت شد؛ پخش را بزن.";
+  }else{
+   $("status").textContent="پاسخ تمام شد؛ "+events+" رویداد دریافت شد، اما دادهٔ صوتی قابل‌پخش پیدا نشد. رویدادهای صوتی: "+audioEvents;
+  }
+  if(!reply)$("reply").textContent="متن پاسخ در رویدادهای قابل تشخیص دریافت نشد.";
  }catch(e){$("status").textContent="آزمایش ناموفق بود:\n"+e.message;}
  finally{busy=false;$("go").disabled=false;}
 });
