@@ -45,6 +45,52 @@ export default {
       return jsonResponse({ status: "Ditfa Live test proxy ready" }, 200, headers);
     }
 
+    if (url.pathname === "/tts") {
+      if (request.method !== "POST") {
+        return jsonResponse({ error: "Use POST /tts" }, 405, headers);
+      }
+      if (!env.DITFA_API_KEY) {
+        return jsonResponse({ error: "Missing Worker secret DITFA_API_KEY" }, 500, headers);
+      }
+      let input;
+      try { input = await request.json(); }
+      catch { return jsonResponse({ error: "Request body must be valid JSON" }, 400, headers); }
+      const text = typeof input.text === "string" ? input.text.trim() : "";
+      if (!text || text.length > 700) {
+        return jsonResponse({ error: "Text must contain 1 to 700 characters" }, 400, headers);
+      }
+      try {
+        const response = await fetch("https://gateway.ditfa.com/v1/audio/speech", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + env.DITFA_API_KEY,
+            "Content-Type": "application/json",
+            Accept: "audio/mpeg"
+          },
+          body: JSON.stringify({
+            model: "ditfa/fa-tts-v1",
+            input: text,
+            voice: "default",
+            response_format: "mp3"
+          }),
+          signal: AbortSignal.timeout(60000)
+        });
+        if (!response.ok) {
+          const detail = (await response.text()).slice(0, 500);
+          return jsonResponse({ error: "Ditfa TTS " + response.status, detail }, 502, headers);
+        }
+        const bytes = await response.arrayBuffer();
+        if (!bytes.byteLength) return jsonResponse({ error: "Ditfa returned empty audio" }, 502, headers);
+        const out = new Headers(headers);
+        out.set("Content-Type", response.headers.get("Content-Type") || "audio/mpeg");
+        out.set("Cache-Control", "no-store");
+        out.set("Content-Length", String(bytes.byteLength));
+        return new Response(bytes, { status: 200, headers: out });
+      } catch (error) {
+        return jsonResponse({ error: "Ditfa TTS request failed", detail: String(error).slice(0, 300) }, 504, headers);
+      }
+    }
+
     if (request.method !== "POST") {
       return jsonResponse({ error: "Use POST /live" }, 405, headers);
     }
