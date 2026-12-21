@@ -131,7 +131,24 @@ export default {
           target.enqueue(value);
         } catch (error) {
           clearTimeout(timer);
-          target.error(error);
+          const detail = timedOut
+            ? "Ditfa stream timed out after 60 seconds"
+            : "Ditfa stream interrupted: " + String(error);
+          console.error("[Ditfa Live diagnostic]", detail);
+          try {
+            target.enqueue(new TextEncoder().encode(
+              JSON.stringify({
+                type: "error",
+                error: {
+                  stage: "upstream_stream",
+                  message: detail
+                }
+              }) + "\n"
+            ));
+            target.close();
+          } catch {
+            target.error(error);
+          }
         }
       },
       async cancel(reason) {
