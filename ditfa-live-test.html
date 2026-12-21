@@ -52,7 +52,7 @@ $("go").addEventListener("click",async()=>{
  if(!prompt){$("status").textContent="متن آزمایش را وارد کن.";return;}
  busy=true;$("go").disabled=true;$("status").textContent="در حال اتصال به Ditfa Live…";$("reply").textContent="";$("player").removeAttribute("src");
  try{
-  const res=await fetch("https://steep-water-528c.ravansaraoffice.workers.dev/live",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:prompt})});
+  const res=await fetch("https://steep-water-528c.ravansaraoffice.workers.dev/live",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({text:prompt})});
   if(!res.ok){const detail=await res.text();throw new Error("خطای "+res.status+" — "+detail.slice(0,700));}
   if(!res.body)throw new Error("پاسخ جریانی از سرور دریافت نشد.");
   const reader=res.body.getReader(),decoder=new TextDecoder();
