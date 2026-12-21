@@ -56,55 +56,38 @@ $("go").addEventListener("click",async()=>{
   if(!res.ok){const detail=await res.text();throw new Error("خطای "+res.status+" — "+detail.slice(0,700));}
   if(!res.body)throw new Error("پاسخ جریانی از سرور دریافت نشد.");
   const reader=res.body.getReader(),decoder=new TextDecoder();
-  let buffer="",reply="",audioParts=[],events=0,audioEvents=0,totalAudio=0,streamDone=false,pendingEvent="";
+  let buffer="",reply="",audioParts=[],audioType="audio/mpeg",events=0,audioEvents=0,totalAudio=0;
   function handleLine(line){
-   let s=line.trim();if(!s||s.startsWith(":"))return;
-   if(s.startsWith("event:")){pendingEvent=s.slice(6).trim().toLowerCase();return;}
+   let s=line.trim();if(!s||s.startsWith(":")||s.startsWith("event:"))return;
    if(s.startsWith("data:"))s=s.slice(5).trim();
-   if(!s)return;
-   if(s==="[DONE]"){streamDone=true;return;}
+   if(!s||s==="[DONE]")return;
    let obj;try{obj=JSON.parse(s);}catch{return;}
    events++;
-   const type=String(obj.type||obj.event||obj.kind||pendingEvent||"").toLowerCase();
-   pendingEvent="";
-   if(type.includes("audio")||obj.audio!==undefined||obj.audio_base64!==undefined||obj.audio_data!==undefined||obj.wav!==undefined){
+   const type=String(obj.type||obj.event||obj.kind||"").toLowerCase();
+   if(type.includes("audio")||obj.audio!==undefined||obj.audio_base64!==undefined||obj.audio_data!==undefined){
     audioEvents++;
-    const candidate=obj.audio??obj.audio_base64??obj.audio_data??obj.wav??obj.data??obj.chunk??obj.payload??obj;
+    const candidate=obj.audio??obj.audio_base64??obj.audio_data??obj.data??obj.chunk??obj.payload??obj;
     const bytes=audioBytes(candidate);
     if(bytes){audioParts.push(bytes);totalAudio+=bytes.length;}
+    const fmt=String(obj.format||obj.mime_type||obj.content_type||obj.encoding||"").toLowerCase();
+    if(fmt.includes("wav"))audioType="audio/wav";else if(fmt.includes("ogg"))audioType="audio/ogg";else if(fmt.includes("mp3")||fmt.includes("mpeg"))audioType="audio/mpeg";
    }
-   // Only append assistant delta events; "user" and audio events may repeat text.
-   const txt=textValue(obj.delta)||(type==="delta"?textValue(obj.text):"");
+   const delta=textValue(obj.delta);
+   const txt=delta||textValue(obj.text)||((type.includes("text")||type==="delta")?textValue(obj.content):"");
    if(txt){reply+=txt;$("reply").textContent=reply;}
    if(obj.error)throw new Error(typeof obj.error==="string"?obj.error:JSON.stringify(obj.error));
-   if(type==="done"||type==="complete"||type==="completed")streamDone=true;
   }
   while(true){
    const {value,done}=await reader.read();if(done)break;
    buffer+=decoder.decode(value,{stream:true});
    const lines=buffer.split(/\r?\n/);buffer=lines.pop()||"";
-   for(const line of lines){handleLine(line);if(streamDone)break;}
+   for(const line of lines)handleLine(line);
    $("status").textContent="در حال دریافت پاسخ زنده… ("+events+" رویداد)";
-   if(streamDone){try{await reader.cancel();}catch{}break;}
   }
-  if(buffer.trim()&&!streamDone)handleLine(buffer);
+  if(buffer.trim())handleLine(buffer);
   if(audioParts.length){
-   const AudioCtx=window.AudioContext||window.webkitAudioContext;
-   if(!AudioCtx)throw new Error("مرورگر این گوشی پخش صوتی زنده را پشتیبانی نمی‌کند.");
-   const ctx=new AudioCtx();
-   await ctx.resume();
-   let nextTime=ctx.currentTime+0.12,decoded=0,decodeErrors=0;
-   for(const part of audioParts){
-    try{
-     const copy=part.buffer.slice(part.byteOffset,part.byteOffset+part.byteLength);
-     const clip=await ctx.decodeAudioData(copy);
-     const source=ctx.createBufferSource();
-     source.buffer=clip;source.connect(ctx.destination);
-     const startAt=Math.max(ctx.currentTime+0.03,nextTime);
-     source.start(startAt);nextTime=startAt+clip.duration;decoded++;
-    }catch(err){decodeErrors++;console.warn("Audio chunk decode failed",err);}
-   }
-   $("status").textContent="پاسخ تمام شد. "+audioEvents+" بخش صوتی، "+totalAudio+" بایت؛ بخش‌های پخش‌شده: "+decoded+"؛ خطای رمزگشایی: "+decodeErrors+".";
+   $("player").src=URL.createObjectURL(new Blob(audioParts,{type:audioType}));
+   $("status").textContent="پاسخ تمام شد. "+audioEvents+" رویداد صوتی و "+totalAudio+" بایت صدا دریافت شد؛ پخش را بزن.";
   }else{
    $("status").textContent="پاسخ تمام شد؛ "+events+" رویداد دریافت شد، اما دادهٔ صوتی قابل‌پخش پیدا نشد. رویدادهای صوتی: "+audioEvents;
   }
