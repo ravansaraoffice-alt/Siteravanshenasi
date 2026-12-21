@@ -5,6 +5,7 @@
  * must be confirmed against the provider's current API documentation.
  * Build trigger: deploy this branch to the isolated test Worker only.
  * Trigger commit: 2026-12-21.
+ * Second trigger after Cloudflare branch selection: 2026-12-21.
  */
 const ALLOWED_ORIGIN = "https://ravansaraoffice-alt.github.io";
 
