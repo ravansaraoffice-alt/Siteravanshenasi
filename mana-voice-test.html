@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>آزمایش صدای مانا</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#101827;color:#f4f6fb;font-family:Tahoma,Arial,sans-serif;line-height:1.9}main{max-width:620px;margin:auto}.panel{background:#1b2940;border:1px solid #34445e;border-radius:16px;padding:18px;margin:14px 0}h1{font-size:21px}p{color:#c6d1e2;font-size:14px}textarea{width:100%;min-height:150px;padding:13px;border-radius:10px;border:1px solid #52647f;background:#0d1728;color:white;font:16px Tahoma;line-height:1.9}button{width:100%;padding:14px;border:0;border-radius:10px;background:#d9b875;color:#182033;font-weight:bold;font-size:16px;margin-top:14px}button:disabled{opacity:.5}#status{white-space:pre-wrap;color:#f4d99e}.small{font-size:12px;color:#aab8ca}
+</style></head>
+<body><main>
+<h1>آزمایش مستقل صدای مانا</h1>
+<p>این صفحه فقط برای آزمایش صداست و به صفحهٔ اصلی یار من دست نمی‌زند.</p>
+<div class="panel">
+<textarea id="txt">سلام. من مانا هستم. خوشحالم که با شما صحبت می‌کنم. امروز دوست دارم بدانم حالتان چطور است و چه چیزی ذهنتان را مشغول کرده؟ اگر پاسخ من طولانی باشد، آن را به بخش‌های کوتاه‌تر تقسیم می‌کنم تا جمله‌ها نیمه‌کاره نمانند.</textarea>
+<button id="go">پخش صدای آزمایشی مانا</button>
+</div>
+<div class="panel"><strong>وضعیت آزمایش</strong><p id="status">آماده</p><p class="small">در این آزمایش متن به جمله‌های کوتاه تقسیم می‌شود و هر بخش به‌ترتیب پخش می‌شود. هنوز صدای زنانهٔ دلخواه تضمین نشده است.</p></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let busy=false,ctx=null;
+function splitText(text){
+ const sentences=(text.match(/[^.!؟?؛]+[.!؟?؛]?/gu)||[text]).map(x=>x.trim()).filter(Boolean);
+ const out=[];let part="";
+ for(const sentence of sentences){
+  if(sentence.length>420){
+   if(part){out.push(part);part="";}
+   for(let i=0;i<sentence.length;i+=420)out.push(sentence.slice(i,i+420));
+  }else if(!part)part=sentence;
+  else if((part+" "+sentence).length<=420)part+=" "+sentence;
+  else{out.push(part);part=sentence;}
+ }
+ if(part)out.push(part);return out;
+}
+$("go").onclick=async()=>{
+ if(busy)return;const text=$("txt").value.trim();if(!text)return;
+ busy=true;$("go").disabled=true;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("مرورگر پخش صوت را پشتیبانی نمی‌کند.");
+  if(!ctx)ctx=new AC();if(ctx.state==="suspended")await ctx.resume();
+  const parts=splitText(text);let startAt=ctx.currentTime+0.12;
+  for(let i=0;i<parts.length;i++){
+   $("status").textContent="در حال آماده‌سازی بخش "+(i+1)+" از "+parts.length+"…";
+   const res=await fetch("https://steep-water-528c.ravansaraoffice.workers.dev/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:parts[i]})});
+   if(!res.ok){let detail=await res.text();throw Error("خطای بخش "+(i+1)+": "+detail.slice(0,350));}
+   const bytes=await res.arrayBuffer();const audio=await ctx.decodeAudioData(bytes.slice(0));
+   const src=ctx.createBufferSource();src.buffer=audio;src.playbackRate.value=1;src.connect(ctx.destination);
+   startAt=Math.max(startAt,ctx.currentTime+0.04);src.start(startAt);startAt+=audio.duration+0.12;
+  }
+  $("status").textContent="همهٔ "+parts.length+" بخش دریافت شد و در صف پخش قرار گرفت.";
+ }catch(e){$("status").textContent="آزمایش ناموفق بود: "+e.message;}
+ finally{busy=false;$("go").disabled=false;}
+};
+</script></body></html>
