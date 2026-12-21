@@ -5,7 +5,7 @@
  */
 const ALLOWED_ORIGIN = "https://ravansaraoffice-alt.github.io";
 const UPSTREAM_URL = "https://gateway.ditfa.com/v1/audio/live";
-const UPSTREAM_TIMEOUT_MS = 60000;
+const UPSTREAM_TIMEOUT_MS = 120000;
 
 function cors(origin) {
   return {
