@@ -41,7 +41,7 @@ export default {
     }
 
     const url = new URL(request.url);
-    if (url.pathname !== "/live") {
+    if (url.pathname !== "/live" && url.pathname !== "/tts") {
       return jsonResponse({ status: "Ditfa Live test proxy ready" }, 200, headers);
     }
 
