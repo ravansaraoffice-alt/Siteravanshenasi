@@ -1,7 +1,7 @@
 /**
  * Isolated Ditfa Live test proxy for steep-water-528c.
  * Keeps the API key in the Worker secret DITFA_API_KEY.
- * The upstream timeout remains active until the response stream finishes.
+ * The upstream timeout is 120 seconds and remains active until the response stream finishes.
  */
 const ALLOWED_ORIGIN = "https://ravansaraoffice-alt.github.io";
 const UPSTREAM_URL = "https://gateway.ditfa.com/v1/audio/live";
@@ -132,7 +132,7 @@ export default {
         } catch (error) {
           clearTimeout(timer);
           const detail = timedOut
-            ? "Ditfa stream timed out after 60 seconds"
+            ? "Ditfa stream timed out after 120 seconds"
             : "Ditfa stream interrupted: " + String(error);
           console.error("[Ditfa Live diagnostic]", detail);
           try {
