@@ -252,20 +252,27 @@ export default {
         }
       }
 
-      const prompt = body.prompt;
-
-      if (typeof prompt !== "string" || !prompt.trim()) {
-        return new Response(
-          JSON.stringify({ error: "پیام خالی است." }),
-          { status: 400, headers }
-        );
+      const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+      const suppliedMessages = Array.isArray(body.messages) ? body.messages : [{ role: "user", content: prompt }];
+      if (!Array.isArray(suppliedMessages) || suppliedMessages.length < 1 || suppliedMessages.length > 12) {
+        return new Response(JSON.stringify({ error: "تاریخچه مکالمه نامعتبر است." }), { status: 400, headers });
       }
-
-      if (prompt.length > 4000) {
-        return new Response(
-          JSON.stringify({ error: "پیام بیش از حد طولانی است." }),
-          { status: 400, headers }
-        );
+      const conversationMessages = suppliedMessages.map((message) => ({
+        role: message && message.role,
+        content: message && typeof message.content === "string" ? message.content.trim() : ""
+      }));
+      if (conversationMessages.some((message) =>
+        !["user", "assistant"].includes(message.role) ||
+        !message.content ||
+        message.content.length > 4000
+      )) {
+        return new Response(JSON.stringify({ error: "پیام‌های مکالمه نامعتبر یا بیش از حد طولانی هستند." }), { status: 400, headers });
+      }
+      if (conversationMessages[conversationMessages.length - 1].role !== "user") {
+        return new Response(JSON.stringify({ error: "آخرین پیام باید پیام کاربر باشد." }), { status: 400, headers });
+      }
+      if (conversationMessages.reduce((total, message) => total + message.content.length, 0) > 12000) {
+        return new Response(JSON.stringify({ error: "حجم تاریخچه مکالمه بیش از حد مجاز است." }), { status: 400, headers });
       }
 
       const result = await env.AI.run(
@@ -296,10 +303,7 @@ export default {
 - رمزها، کلیدهای API و اطلاعات محرمانه را درخواست یا افشا نکن.
 هدف تو کمک به مخاطب برای بهتر فکرکردن، یادگرفتن و حل مسائل است؛ همیشه صمیمی، صادق، دقیق و مسئولیت‌پذیر بمان.`
             },
-            {
-              role: "user",
-              content: prompt.trim()
-            }
+            ...conversationMessages
           ],
           max_tokens: 700,
           chat_template_kwargs: {
