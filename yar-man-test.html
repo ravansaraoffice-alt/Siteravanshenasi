@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>یار من | آزمایش حافظه مکالمه مانا</title>
+<link rel="apple-touch-icon" sizes="180x180" href="./mana-icon.jpg?v=1">
+<link rel="icon" type="image/jpeg" href="./mana-icon.jpg?v=1">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#17133d">
+<meta name="apple-mobile-web-app-title" content="یار من">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px 12px;font-family:Tahoma,sans-serif;background:#0b1120;color:#f8fafc}
+.app{max-width:480px;margin:auto}
+header{background:linear-gradient(135deg,#172554,#312e81);padding:24px 18px;border-radius:20px;margin-bottom:18px}
+h1{font-size:25px;margin:0 0 10px}
+header p{color:#cbd5e1;font-size:13px;line-height:2}
+.status{color:#86efac;font-size:12px}
+.mana-section{background:#172033;border:1px solid #263449;border-radius:18px;padding:15px;margin-bottom:20px;text-align:center}
+.mana-section h2{margin:0 0 12px;text-align:right}
+.mana-video{display:block;width:min(100%,240px);aspect-ratio:9/16;margin:0 auto;border:0;border-radius:14px;background:#000}
+.mana-caption{font-size:12px;color:#cbd5e1;line-height:2;margin:10px 0 0}
+h2{font-size:16px;margin:22px 4px 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#172033;border:1px solid #263449;border-radius:15px;padding:17px 12px;min-height:90px}
+.card strong{display:block;font-size:14px;margin-bottom:9px}
+.card span{font-size:12px;color:#94a3b8}
+.chat{background:#172033;border:1px solid #263449;border-radius:18px;padding:15px}
+#messages{min-height:90px;max-height:300px;overflow-y:auto;font-size:13px;line-height:2}
+.msg{padding:10px;margin:8px 0;border-radius:12px;white-space:pre-wrap}
+.bot{background:#263449}
+.user{background:#312e81;text-align:left}
+.inputrow{display:flex;gap:8px;margin-top:12px}
+input{flex:1;min-width:0;background:#0b1120;color:white;border:1px solid #475569;border-radius:12px;padding:13px;font-family:Tahoma;font-size:16px;line-height:1.4;}
+button{background:#6366f1;color:white;border:0;border-radius:12px;padding:12px 16px;font-family:Tahoma;cursor:pointer}
+button:disabled{opacity:.6}
+.speak-button{display:inline-block;margin-top:9px;padding:8px 12px;background:#334155;color:#e2e8f0;border:1px solid #475569;border-radius:10px;font-size:12px}
+.speak-button:disabled{opacity:.6}
+.note{color:#94a3b8;font-size:11px;line-height:2;margin-top:20px;text-align:center}
+
+.clock-panel,.market-panel{background:#172033;border:1px solid #263449;border-radius:18px;padding:15px;margin:0 0 18px}
+.clock-panel{text-align:center}
+#yarClock{font-size:25px;color:#38bdf8;font-weight:bold;direction:ltr}
+#yarDate{font-size:12px;color:#cbd5e1;margin-top:7px}
+.market-heading{font-size:15px;font-weight:bold;margin:4px 0 12px}
+.market-price{font-size:23px;font-weight:bold;margin:10px 0}
+#yarDollar{color:#4ade80} #yarGold{color:#fbbf24}
+.market-status,.market-info{font-size:11px;color:#94a3b8;line-height:1.9}
+.market-change{font-size:12px;margin:6px 0}
+.market-chart{margin-top:12px;padding:10px;background:#0f172a;border:1px solid #334155;border-radius:12px}
+.market-chart-title{font-size:12px;color:#cbd5e1;margin-bottom:8px}
+.market-chart-area{height:145px;width:100%}
+.market-chart-area svg{width:100%;height:100%}
+.market-line{fill:none;stroke:#38bdf8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.market-dot{fill:#f8fafc;stroke:#38bdf8;stroke-width:2}
+.market-label{fill:#94a3b8;font-size:9px}
+
+
+/* بخش‌های تکمیلی یار من */
+.feature-panel{background:#172033;border:1px solid #263449;border-radius:18px;padding:15px;margin:0 0 16px}
+.feature-title{font-size:16px;font-weight:bold;margin:0 0 12px}
+.task-row{display:flex;align-items:center;gap:9px;background:#0f172a;border:1px solid #334155;border-radius:11px;padding:10px;margin-top:8px;font-size:13px}
+.task-row.done .task-text{text-decoration:line-through;color:#94a3b8}
+.task-text{flex:1;overflow-wrap:anywhere}
+.task-delete{background:#7f1d1d;padding:7px 10px}
+.task-add{display:flex;gap:8px}
+.task-add input,.music-file{width:100%;background:#0b1120;color:#e2e8f0;border:1px solid #475569;border-radius:11px;padding:11px;font:14px Tahoma}
+.weather-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.weather-city{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;text-align:center}
+.weather-temp{font-size:25px;color:#38bdf8;font-weight:bold;margin:8px 0}
+.weather-desc,.weather-meta{font-size:11px;color:#cbd5e1;line-height:1.9}
+.quote-panel{text-align:center;background:linear-gradient(135deg,#312e81,#164e63)}
+.quote-text{font-size:15px;line-height:2;color:#f8fafc}
+.quote-author{font-size:11px;color:#cbd5e1;margin-top:8px}
+.insta-link{display:block;text-align:center;text-decoration:none;background:#312e81;color:white;padding:13px;border-radius:12px;font-size:13px}
+.music-controls{display:flex;gap:8px;align-items:center;margin-top:10px}
+.music-controls button{flex:1}
+.music-now{font-size:12px;color:#cbd5e1;line-height:2;margin-top:8px;overflow-wrap:anywhere}
+@media(max-width:360px){.weather-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>🌟 یار من — نسخه آزمایشی</h1>
+<p>دستیار هوشمند و همراه روزانهٔ شما</p>
+<div class="status">● آمادهٔ همراهی با شما</div>
+</header>
+
+<section class="mana-section">
+<h2>🌷 مانا</h2>
+<video class="mana-video" controls autoplay muted playsinline preload="auto" onplaying="if(this.muted){this.pause();this.muted=false}" title="ویدیوی خوش‌آمدگویی مانا"><source src="https://ravansaraoffice-alt.github.io/Siteravanshenasi/%25D8%25A8%25D8%25A7_%25D9%2585%25D8%25A7%25D9%2586%25D8%25A7_%25D9%2586%25D8%25B3%25D8%25AE%25D9%2587_%25D8%25A8%25D8%25AF%25D9%2588%25D9%2586_%25D9%2588%25D8%25A7%25D8%25AA%25D8%25B1%25D9%2585%25D8%25A7%25D8%25B1%25DA%25A9.mov">مرورگر شما پخش ویدیو را پشتیبانی نمی‌کند.</video>
+<p class="mana-caption">سلام، من مانا هستم. خوشحالم که اینجام تا باهات صحبت کنم.</p>
+</section>
+
+<section class="clock-panel">
+<div id="yarClock">۰۰:۰۰:۰۰</div>
+<div id="yarDate">در حال دریافت تاریخ...</div>
+</section>
+
+<h2>گفتگو با یار من</h2>
+<div class="chat">
+<div id="messages"><div class="msg bot">سلام! من یار من هستم 🌱
+این نسخه برای آزمایش پیوستگی مکالمه ماناست. تاریخچه فقط تا وقتی این صفحه باز است نگهداری می‌شود.</div></div>
+<div class="inputrow">
+<input id="question" placeholder="اینجا بنویس یا با میکروفون صحبت کن...">
+<button id="sendButton" onclick="send()">ارسال</button>
+<button id="micButton" type="button" onclick="toggleVoice()" aria-label="شروع صحبت">🎙️</button>
+</div>
+<div id="voiceStatus" style="font-size:11px;color:#a5b4fc;margin-top:9px;text-align:center">برای صحبت، میکروفون را بزن</div>
+
+
+</div>
+
+<section class="feature-panel" id="myTasksPanel">
+ <div class="feature-title">📋 کارهای من</div>
+ <div class="task-add"><input id="taskInput" maxlength="120" placeholder="کار جدید را بنویس..."><button type="button" onclick="yarAddTask()">افزودن</button></div>
+ <div id="taskList"><div class="market-info">هنوز کاری ثبت نشده است.</div></div>
+</section>
+
+<section class="feature-panel" id="weatherPanel">
+ <div class="feature-title">🌤 هواشناسی تهران و کرج</div>
+ <div class="weather-grid">
+  <div class="weather-city"><strong>تهران</strong><div id="weatherTehran" class="weather-temp">--°</div><div id="weatherTehranDesc" class="weather-desc">در حال دریافت...</div></div>
+  <div class="weather-city"><strong>کرج</strong><div id="weatherKaraj" class="weather-temp">--°</div><div id="weatherKarajDesc" class="weather-desc">در حال دریافت...</div></div>
+ </div>
+ <div class="market-info" style="margin-top:9px">اطلاعات هواشناسی از Open-Meteo</div>
+</section>
+
+<section class="feature-panel quote-panel">
+ <div class="feature-title">✨ جمله الهام‌بخش امروز</div>
+ <div id="dailyQuote" class="quote-text"></div>
+ <div class="quote-author">یک یادآوری کوچک برای امروز</div>
+</section>
+
+<section class="feature-panel">
+ <div class="feature-title">🎵 موسیقی من</div>
+ <div class="market-info">فایل‌های صوتی مجاز خودت را از گوشی انتخاب کن.</div>
+ <input id="musicFiles" class="music-file" type="file" multiple>
+ <div id="musicNow" class="music-now">هنوز آهنگی انتخاب نشده است.</div>
+ <audio id="musicPlayer" controls playsinline style="width:100%;margin-top:10px"></audio>
+ <div class="music-controls"><button type="button" onclick="yarPlayPause()">پخش / توقف</button><button type="button" onclick="yarNextTrack()">آهنگ بعدی</button></div>
+</section>
+
+<section class="feature-panel">
+ <div class="feature-title">📷 روایت آدم‌ها</div>
+ <a class="insta-link" href="https://www.instagram.com/revayatadamha/" target="_blank" rel="noopener">مشاهده صفحه اینستاگرام</a>
+</section>
+
+<section class="market-panel">
+<div class="market-heading">💹 قیمت دلار و طلای ۱۸ عیار</div>
+<div>💵 دلار آمریکا</div><div id="yarDollar" class="market-price">در حال دریافت...</div>
+<div id="yarDollarChange" class="market-change"></div><div id="yarDollarStatus" class="market-status">در حال اتصال...</div>
+<div class="market-chart"><div class="market-chart-title">نمودار دلار ـ ۷ روز اخیر</div><div id="yarDollarChart" class="market-chart-area"></div><div id="yarDollarInfo" class="market-info"></div><button class="speak-button" onclick="yarLoadHistory('usd','yarDollarChart','yarDollarInfo')">تازه‌سازی نمودار دلار</button></div>
+<div style="border-top:1px solid #334155;margin-top:16px;padding-top:14px">🟡 هر گرم طلای ۱۸ عیار</div>
+<div id="yarGold" class="market-price">در حال دریافت...</div>
+<div id="yarGoldChange" class="market-change"></div><div id="yarGoldStatus" class="market-status">در حال اتصال...</div>
+<div class="market-chart"><div class="market-chart-title">نمودار طلا ـ ۷ روز اخیر</div><div id="yarGoldChart" class="market-chart-area"></div><div id="yarGoldInfo" class="market-info"></div><button class="speak-button" onclick="yarLoadHistory('gold-18k','yarGoldChart','yarGoldInfo')">تازه‌سازی نمودار طلا</button></div>
+<div class="market-info" style="margin-top:12px">منبع قیمت: NerkhAra | قیمت‌ها به تومان</div>
+</section>
+
+</div>
+<div class="note">یار من؛ همراه هوشمند شما<br>نسخهٔ اولیه</div>
+</div>
+
+<script>
+const API_URL = "PASTE_TEST_WORKER_URL_HERE";
+let yarManAudioContext = null;
+function unlockYarManAudio(){
+ try{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;if(!yarManAudioContext)yarManAudioContext=new AudioContextClass();if(yarManAudioContext.state==='suspended')yarManAudioContext.resume().catch(()=>{});}catch(error){console.warn('Audio unlock unavailable:',error);}
+}
+// تاریخچه فقط در حافظه موقت همین صفحه نگهداری می‌شود و در سرور ذخیره نمی‌شود.
+let manaConversation = [];
+async function send(){
+ unlockYarManAudio();
+ const input=document.getElementById('question'),box=document.getElementById('messages'),button=document.getElementById('sendButton'),value=input.value.trim();
+ if(!value||button.disabled)return;
+ const userMsg=document.createElement('div');userMsg.className='msg user';userMsg.textContent=value;box.appendChild(userMsg);
+ input.value='';button.disabled=true;
+ const waiting=document.createElement('div');waiting.className='msg bot';waiting.textContent='مانا در حال فکر کردن است...';box.appendChild(waiting);box.scrollTop=box.scrollHeight;
+ try{
+  const nextMessages=[...manaConversation,{role:'user',content:value}].slice(-12);
+  const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:nextMessages})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'ارتباط با سرور برقرار نشد.');
+  const reply=data.reply||'پاسخی دریافت نشد.';
+  manaConversation=[...nextMessages,{role:'assistant',content:reply}].slice(-12);
+  waiting.textContent=reply;waiting.appendChild(createSpeakButton(reply));
+ }catch(error){console.error(error);waiting.textContent='ارتباط با هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کن.';}
+ button.disabled=false;box.scrollTop=box.scrollHeight;
+}
+function createSpeakButton(text){
+ const button=document.createElement('button');button.className='speak-button';button.textContent='🔊 دریافت صدا';
+ const fullSpeechText=String(text||'').trim();let speechText=fullSpeechText.slice(0,500);
+ if(fullSpeechText.length>500){const punctuation=Math.max(speechText.lastIndexOf('؟'),speechText.lastIndexOf('!'),speechText.lastIndexOf('؛'),speechText.lastIndexOf('.'),speechText.lastIndexOf('،'));if(punctuation>250)speechText=speechText.slice(0,punctuation+1);}
+ let audioControl=null,cachedAudioBuffer=null,loading=false,objectUrl=null;
+ function playCachedAudio(){
+  if(cachedAudioBuffer&&yarManAudioContext){
+   if(yarManAudioContext.state==='suspended')yarManAudioContext.resume().catch(()=>{});
+   const source=yarManAudioContext.createBufferSource();source.buffer=cachedAudioBuffer;source.playbackRate.value=1;source.connect(yarManAudioContext.destination);source.onended=()=>{button.textContent='🔊 پخش دوباره';};source.start(0);button.textContent='در حال پخش صدای مانا...';return;
+  }
+  if(audioControl){audioControl.currentTime=0;const attempt=audioControl.play();if(attempt&&typeof attempt.catch==='function')attempt.catch(()=>{button.textContent='برای شنیدن پاسخ، پخش را بزن';});button.textContent='در حال پخش صدای مانا...';}
+ }
+ button.onclick=async function(){
+  if(loading)return;
+  if(cachedAudioBuffer||audioControl){playCachedAudio();return;}
+  loading=true;button.disabled=true;button.textContent='در حال ساخت و دریافت صدا...';
+  const controller=new AbortController(),timeoutId=setTimeout(()=>controller.abort(),80000);
+  try{
+   const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'tts',text:speechText}),signal:controller.signal});
+   if(!response.ok){let detail='';try{const raw=await response.text();try{const data=JSON.parse(raw);detail=data.error||raw;}catch(e){detail=raw;}}catch(e){}throw new Error('خطای سرور ('+response.status+'): '+(detail||'ساخت صدا انجام نشد.'));}
+   const contentType=response.headers.get('content-type')||'';if(!contentType.includes('audio'))throw new Error('پاسخ سرور فایل صوتی نیست: '+(await response.text()).slice(0,180));
+   const audioBlob=await response.blob();if(!audioBlob.size)throw new Error('فایل صوتی خالی دریافت شد.');
+   if(yarManAudioContext){try{if(yarManAudioContext.state==='suspended')await yarManAudioContext.resume();const bytes=await audioBlob.arrayBuffer();cachedAudioBuffer=await yarManAudioContext.decodeAudioData(bytes.slice(0));playCachedAudio();return;}catch(audioError){console.warn('Web Audio playback failed:',audioError);cachedAudioBuffer=null;}}
+   objectUrl=URL.createObjectURL(audioBlob);audioControl=document.createElement('audio');audioControl.controls=true;audioControl.preload='auto';audioControl.playbackRate=1;audioControl.defaultPlaybackRate=1;audioControl.playsInline=true;audioControl.setAttribute('playsinline','');audioControl.style.display='block';audioControl.style.width='100%';audioControl.style.marginTop='10px';button.insertAdjacentElement('afterend',audioControl);audioControl.src=objectUrl;audioControl.load();audioControl.onended=()=>{button.textContent='🔊 پخش دوباره';};button.textContent='صدا آماده شد';playCachedAudio();
+  }catch(error){console.error('Yar-Man TTS error:',error);button.textContent='خطا؛ دوباره تلاش کن';alert(error.name==='AbortError'?'دریافت صدا بیش از ۸۰ ثانیه طول کشید.':(error.message||'دریافت صدا انجام نشد.'));}
+  finally{clearTimeout(timeoutId);loading=false;button.disabled=false;}
+ };
+ return button;
+}
+let mediaRecorder=null,recordedChunks=[],voiceIsListening=false,activeMicStream=null;
+async function toggleVoice(){
+ const status=document.getElementById('voiceStatus'),mic=document.getElementById('micButton');
+ if(voiceIsListening){voiceIsListening=false;mic.disabled=true;mic.textContent='⌛';status.textContent='در حال آماده‌سازی صدایت...';try{if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();}catch(error){status.textContent='پایان ضبط انجام نشد؛ دوباره امتحان کن.';mic.disabled=false;mic.textContent='🎙️';}return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){status.textContent='ضبط صدا در این مرورگر در دسترس نیست. سایت را در Chrome یا Safari به‌روز باز کن.';return;}
+ try{
+  activeMicStream=await navigator.mediaDevices.getUserMedia({audio:true});recordedChunks=[];let options={};
+  if(MediaRecorder.isTypeSupported('audio/mp4'))options.mimeType='audio/mp4';else if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus'))options.mimeType='audio/webm;codecs=opus';else if(MediaRecorder.isTypeSupported('audio/webm'))options.mimeType='audio/webm';
+  mediaRecorder=new MediaRecorder(activeMicStream,options);
+  mediaRecorder.ondataavailable=event=>{if(event.data&&event.data.size)recordedChunks.push(event.data);};
+  mediaRecorder.onerror=()=>{status.textContent='ضبط صدا با مشکل روبه‌رو شد؛ دوباره تلاش کن.';finishMic();};
+  mediaRecorder.onstop=async()=>{
+   const mimeType=mediaRecorder.mimeType||(recordedChunks[0]&&recordedChunks[0].type)||'audio/mp4',audioBlob=new Blob(recordedChunks,{type:mimeType});finishMic();
+   if(!audioBlob.size){status.textContent='صدایی ضبط نشد؛ دوباره میکروفون را بزن.';return;}
+   status.textContent='در حال آماده‌سازی صدای فارسی...';
+   try{
+    const rawAudio=await audioBlob.arrayBuffer(),AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx||!window.OfflineAudioContext)throw new Error('تبدیل صدای این مرورگر پشتیبانی نمی‌شود؛ لطفاً Chrome یا Safari را به‌روز کن.');
+    const decodeContext=new AudioCtx();let decoded;try{decoded=await decodeContext.decodeAudioData(rawAudio.slice(0));}finally{if(decodeContext.close)await decodeContext.close();}
+    const targetRate=16000,frameCount=Math.ceil(decoded.duration*targetRate),offline=new OfflineAudioContext(1,frameCount,targetRate),source=offline.createBufferSource();source.buffer=decoded;source.connect(offline.destination);source.start(0);
+    const rendered=await offline.startRendering(),samples=rendered.getChannelData(0),wavBuffer=new ArrayBuffer(44+samples.length*2),view=new DataView(wavBuffer);
+    const writeText=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i));};
+    writeText(0,'RIFF');view.setUint32(4,36+samples.length*2,true);writeText(8,'WAVE');writeText(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,targetRate,true);view.setUint32(28,targetRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);writeText(36,'data');view.setUint32(40,samples.length*2,true);
+    let offset=44;for(let i=0;i<samples.length;i++){const sample=Math.max(-1,Math.min(1,samples[i]));view.setInt16(offset,sample<0?sample*32768:sample*32767,true);offset+=2;}
+    const wavBlob=new Blob([wavBuffer],{type:'audio/wav'});status.textContent='در حال تبدیل صدا به متن فارسی...';
+    const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'audio/wav'},body:wavBlob}),data=await response.json();if(!response.ok)throw new Error(data.error||'تبدیل صدا انجام نشد.');
+    const spoken=String(data.text||'').trim();if(!spoken)throw new Error('صدای واضحی دریافت نشد؛ دوباره امتحان کن.');
+    document.getElementById('question').value=spoken;const diag=data.diagnostic||{},lang=diag.detected_language?' | زبان: '+diag.detected_language:'',confidence=typeof diag.language_probability==='number'?' | اطمینان تشخیص زبان: '+Math.round(diag.language_probability*100)+'٪':'',duration=typeof diag.audio_duration_seconds==='number'?' | مدت صدا: '+diag.audio_duration_seconds.toFixed(1)+' ثانیه':'',afterVad=typeof diag.duration_after_vad_seconds==='number'?' | پس از حذف سکوت: '+diag.duration_after_vad_seconds.toFixed(1)+' ثانیه':'';
+    status.textContent='متن را بررسی کن؛ اگر درست بود ارسال کن.'+lang+confidence+duration+afterVad;document.getElementById('question').focus();
+   }catch(error){status.textContent=error.message||'تبدیل صدا انجام نشد؛ دوباره تلاش کن.';}
+  };
+  mediaRecorder.start();voiceIsListening=true;mic.textContent='⏹️ پایان صحبت';status.textContent='🎙️ دارم گوش می‌دهم؛ صحبت کن و برای پایان دوباره همین دکمه را بزن.';
+ }catch(error){finishMic();if(error.name==='NotAllowedError'||error.name==='PermissionDeniedError')status.textContent='اجازه میکروفون داده نشد؛ دسترسی میکروفون سایت را فعال کن.';else status.textContent='میکروفون باز نشد؛ دوباره امتحان کن.';}
+}
+function finishMic(){voiceIsListening=false;if(activeMicStream){activeMicStream.getTracks().forEach(track=>track.stop());activeMicStream=null;}const mic=document.getElementById('micButton');mic.disabled=false;mic.textContent='🎙️';}
+function quick(value){document.getElementById('question').value=value;send();}
+const questionInput=document.getElementById('question');
+function keepQuestionVisible(){
+ if(document.activeElement!==questionInput)return;
+ setTimeout(()=>{questionInput.scrollIntoView({block:'center',behavior:'smooth'});},180);
+}
+questionInput.addEventListener('focus',keepQuestionVisible);
+if(window.visualViewport){
+ window.visualViewport.addEventListener('resize',keepQuestionVisible);
+}
+document.getElementById('question').addEventListener('keydown',function(e){if(e.key==='Enter')send();});
+
+/* ساعت، تاریخ شمسی و بازار */
+const yarMonths=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+function yarUpdateClock(){
+ const now=new Date();
+ document.getElementById("yarClock").innerText=new Intl.DateTimeFormat("fa-IR",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);
+ const p=new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(now);
+ const v={};p.forEach(x=>{if(x.type!=="literal")v[x.type]=Number(x.value)});
+ const weekday=new Intl.DateTimeFormat("fa-IR",{weekday:"long"}).format(now);
+ document.getElementById("yarDate").innerText=weekday+"، "+v.day+" "+yarMonths[v.month-1]+" "+v.year;
+}
+yarUpdateClock();setInterval(yarUpdateClock,1000);
+function yarFormatPrice(v){return new Intl.NumberFormat("fa-IR",{maximumFractionDigits:2}).format(v)}
+async function yarLoadPrice(id,priceId,statusId,changeId){
+ const priceEl=document.getElementById(priceId),statusEl=document.getElementById(statusId),changeEl=document.getElementById(changeId);
+ statusEl.innerText="در حال دریافت آخرین قیمت...";
+ try{
+  const res=await fetch("https://nerkhara.com/api/v1/latest/"+id+".json",{cache:"no-store"});
+  if(!res.ok)throw new Error();
+  const data=await res.json(),item=data.item;if(!item)throw new Error();
+  const price=Number(String(item.price).replace(/,/g,"").trim());if(!Number.isFinite(price)||price<=0)throw new Error();
+  if(item.unit&&item.unit!=="IRT")throw new Error();
+  priceEl.innerText=yarFormatPrice(price)+" تومان";
+  const change=Number(item.change_pct);
+  changeEl.innerText=Number.isFinite(change)?"تغییر ۲۴ ساعته: "+(change>0?"+":"")+yarFormatPrice(change)+"٪":"";
+  changeEl.style.color=change>0?"#f87171":change<0?"#4ade80":"#94a3b8";
+  statusEl.innerText=(item.stale?"⚠️ قیمت قدیمی است. ":"✓ اطلاعات دریافت شد. ")+(item.updated_utc?"آخرین دریافت: "+new Intl.DateTimeFormat("fa-IR",{dateStyle:"short",timeStyle:"short"}).format(new Date(item.updated_utc)):"");
+ }catch(e){priceEl.innerText="قیمت در دسترس نیست";statusEl.innerText="دریافت قیمت ناموفق بود؛ بعداً دوباره تلاش کن.";changeEl.innerText=""}
+}
+async function yarLoadHistory(id,chartId,infoId){
+ const chart=document.getElementById(chartId),info=document.getElementById(infoId);
+ chart.innerHTML='<div class="market-info">در حال دریافت آرشیو...</div>';info.innerText="";
+ try{
+  const res=await fetch("https://nerkhara.com/api/v1/history/"+id+".json",{cache:"no-store"});if(!res.ok)throw new Error();
+  const data=await res.json();let rows=Array.isArray(data)?data:(data.points||data.data||data.history||[]);
+  rows=rows.map(x=>Array.isArray(x)?{date:x[0],price:x[1]}:x).map(x=>({date:x.date??x.day??x.recorded_at??x.timestamp??"",price:Number(x.price??x.value??x.close)})).filter(x=>Number.isFinite(x.price)&&x.price>0).slice(-7);
+  if(rows.length<2){chart.innerHTML='<div class="market-info">اطلاعات کافی برای نمودار موجود نیست.</div>';return}
+  const vals=rows.map(x=>x.price),min=Math.min(...vals),max=Math.max(...vals),range=max-min||max*.01,w=330,h=135;
+  const pts=rows.map((x,i)=>({x:12+i*306/(rows.length-1),y:10+(max-x.price)/range*95,p:x}));
+  const line=pts.map(x=>x.x+","+x.y).join(" ");
+  const dots=pts.map(x=>'<circle class="market-dot" cx="'+x.x+'" cy="'+x.y+'" r="3"/>').join("");
+  const labels=pts.map(x=>{let d=String(x.p.date).split("T")[0].split(" ")[0].split("-");let t=d.length>=3?d[2]+"/"+d[1]:String(x.p.date);return '<text class="market-label" x="'+x.x+'" y="130" text-anchor="middle">'+t+'</text>'}).join("");
+  chart.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img"><polyline class="market-line" points="'+line+'"/>'+dots+labels+'</svg>';
+  info.innerText="کمترین: "+yarFormatPrice(min)+" | بیشترین: "+yarFormatPrice(max)+" | آخرین: "+yarFormatPrice(rows[rows.length-1].price)+" تومان";
+ }catch(e){chart.innerHTML='<div class="market-info">آرشیو قیمت فعلاً در دسترس نیست.</div>';info.innerText=""}
+}
+yarLoadPrice("usd","yarDollar","yarDollarStatus","yarDollarChange");
+yarLoadPrice("gold-18k","yarGold","yarGoldStatus","yarGoldChange");
+yarLoadHistory("usd","yarDollarChart","yarDollarInfo");
+yarLoadHistory("gold-18k","yarGoldChart","yarGoldInfo");
+setInterval(()=>{yarLoadPrice("usd","yarDollar","yarDollarStatus","yarDollarChange");yarLoadPrice("gold-18k","yarGold","yarGoldStatus","yarGoldChange")},600000);
+
+
+/* ابزارهای روزانه */
+const yarTaskKey='yarManTasks';
+function yarGetTasks(){try{return JSON.parse(localStorage.getItem(yarTaskKey)||'[]')}catch(e){return[]}}
+function yarSaveTasks(items){localStorage.setItem(yarTaskKey,JSON.stringify(items))}
+function yarRenderTasks(){
+ const list=document.getElementById('taskList'),items=yarGetTasks();
+ if(!items.length){list.innerHTML='<div class="market-info">هنوز کاری ثبت نشده است. اولین کارت را اضافه کن 🌱</div>';return}
+ list.innerHTML='';
+ items.forEach((item,index)=>{
+  const row=document.createElement('div');row.className='task-row'+(item.done?' done':'');
+  const check=document.createElement('input');check.type='checkbox';check.checked=!!item.done;check.setAttribute('aria-label','انجام شد');check.onchange=()=>{const a=yarGetTasks();a[index].done=check.checked;yarSaveTasks(a);yarRenderTasks()};
+  const label=document.createElement('span');label.className='task-text';label.textContent=item.text;
+  const del=document.createElement('button');del.className='task-delete';del.type='button';del.textContent='حذف';del.onclick=()=>{const a=yarGetTasks();a.splice(index,1);yarSaveTasks(a);yarRenderTasks()};
+  row.append(check,label,del);list.appendChild(row);
+ });
+}
+function yarAddTask(){
+ const input=document.getElementById('taskInput'),value=input.value.trim();if(!value)return;
+ const items=yarGetTasks();items.push({text:value,done:false,createdAt:Date.now()});yarSaveTasks(items);input.value='';yarRenderTasks();
+}
+document.getElementById('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')yarAddTask()});
+yarRenderTasks();
+
+const yarQuotes=[
+ 'قرار نیست همه‌چیز را امروز حل کنی؛ فقط قدم بعدی را بردار.',
+ 'آرام پیش رفتن هم پیش رفتن است.',
+ 'هر روز فرصتی تازه برای ساختن چیزی بهتر است.',
+ 'به خودت فرصت بده؛ رشد، زمان می‌خواهد.',
+ 'گاهی شجاعت یعنی دوباره و آرام شروع کردن.',
+ 'لازم نیست کامل باشی؛ کافی است ادامه بدهی.'
+];
+document.getElementById('dailyQuote').textContent=yarQuotes[Math.floor(Date.now()/86400000)%yarQuotes.length];
+
+async function yarWeather(city,lat,lon,tempId,descId){
+ try{
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto';
+  const response=await fetch(url);if(!response.ok)throw new Error('weather');const data=await response.json(),w=data.current;
+  const codes={0:'آسمان صاف',1:'عمدتاً صاف',2:'نیمه‌ابری',3:'ابری',45:'مه‌آلود',48:'مه یخ‌زده',51:'نم‌نم باران',53:'باران ریز',55:'باران ریز شدید',61:'باران',63:'بارندگی متوسط',65:'بارندگی شدید',71:'برف',73:'برف متوسط',75:'برف سنگین',80:'رگبار',81:'رگبار متوسط',82:'رگبار شدید',95:'رعدوبرق'};
+  document.getElementById(tempId).textContent=Math.round(w.temperature_2m)+'°C';
+  document.getElementById(descId).textContent=(codes[w.weather_code]||'وضعیت هوا')+' · حس‌دمای '+Math.round(w.apparent_temperature)+'° · رطوبت '+w.relative_humidity_2m+'٪ · باد '+w.wind_speed_10m+' km/h';
+ }catch(e){document.getElementById(tempId).textContent='—';document.getElementById(descId).textContent='اطلاعات هوا فعلاً در دسترس نیست.'}
+}
+yarWeather('تهران',35.6892,51.3890,'weatherTehran','weatherTehranDesc');
+yarWeather('کرج',35.8400,50.9391,'weatherKaraj','weatherKarajDesc');
+
+let yarTracks=[],yarTrackIndex=0,yarObjectUrls=[],yarCurrentObjectUrl=null;
+const yarMusicDBName='yarManMusicDB';
+function yarOpenMusicDB(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('ذخیره‌سازی در این مرورگر در دسترس نیست.'));return;}
+  const request=indexedDB.open(yarMusicDBName,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('library'))db.createObjectStore('library',{keyPath:'key'});};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('باز کردن حافظه موسیقی ناموفق بود.'));
+ });
+}
+async function yarSaveMusic(){
+ let db;
+ try{
+  db=await yarOpenMusicDB();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('library','readwrite');
+   tx.objectStore('library').put({key:'playlist',index:yarTrackIndex,tracks:yarTracks.map(file=>({name:file.name,type:file.type||'audio/mpeg',blob:file}))});
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('ذخیره آهنگ‌ها انجام نشد.'));
+  });
+  document.getElementById('musicNow').textContent='🎵 '+yarTracks.length+' آهنگ در گوشی ذخیره شد · '+yarTracks[yarTrackIndex].name;
+ }catch(error){
+  console.warn('Yar-Man music persistence:',error);
+  document.getElementById('musicNow').textContent='آهنگ انتخاب شد، اما ذخیره دائمی مرورگر ممکن نشد؛ فضای خالی گوشی را بررسی کن.';
+ }finally{if(db)db.close();}
+}
+async function yarRestoreMusic(){
+ let db;
+ try{
+  db=await yarOpenMusicDB();
+  const saved=await new Promise((resolve,reject)=>{
+   const tx=db.transaction('library','readonly'),req=tx.objectStore('library').get('playlist');
+   req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);
+  });
+  if(saved&&Array.isArray(saved.tracks)&&saved.tracks.length){
+   yarTracks=saved.tracks.map(item=>new File([item.blob],item.name,{type:item.type||item.blob.type||'audio/mpeg'}));
+   yarTrackIndex=Math.min(Math.max(0,Number(saved.index)||0),yarTracks.length-1);
+   yarLoadTrack();
+   document.getElementById('musicNow').textContent='🎵 '+yarTracks.length+' آهنگ ذخیره‌شده آماده است · '+yarTracks[yarTrackIndex].name;
+  }
+ }catch(error){console.warn('Yar-Man music restore:',error);}
+ finally{if(db)db.close();}
+}
+document.getElementById('musicFiles').addEventListener('change',async function(){
+ yarObjectUrls.forEach(URL.revokeObjectURL);yarObjectUrls=[];yarCurrentObjectUrl=null;
+ const selected=Array.from(this.files||[]);
+ const audioExtensions=/\\.(mp3|m4a|aac|wav|aiff|aif|caf|ogg|flac|mp4)$/i;
+ yarTracks=selected.filter(file=>file.type.startsWith('audio/')||audioExtensions.test(file.name));yarTrackIndex=0;
+ if(yarTracks.length){yarLoadTrack();await yarSaveMusic();}
+ else document.getElementById('musicNow').textContent=selected.length?'فرمت فایل انتخاب‌شده صوتیِ پشتیبانی‌شده نیست. فایل MP3 یا M4A انتخاب کن.':'هنوز آهنگی انتخاب نشده است.';
+});
+function yarLoadTrack(){
+ if(!yarTracks.length)return;
+ if(yarCurrentObjectUrl){URL.revokeObjectURL(yarCurrentObjectUrl);yarObjectUrls=yarObjectUrls.filter(url=>url!==yarCurrentObjectUrl);}
+ const file=yarTracks[yarTrackIndex],url=URL.createObjectURL(file);yarCurrentObjectUrl=url;yarObjectUrls.push(url);
+ const player=document.getElementById('musicPlayer');player.pause();player.src=url;player.load();
+ document.getElementById('musicNow').textContent='آهنگ '+(yarTrackIndex+1)+' از '+yarTracks.length+' · '+file.name;
+}
+function yarPlayPause(){
+ const p=document.getElementById('musicPlayer');
+ if(!p.src){if(yarTracks.length)yarLoadTrack();else{document.getElementById('musicNow').textContent='ابتدا فایل صوتی انتخاب کن.';return;}}
+ if(p.paused)p.play().catch(()=>{document.getElementById('musicNow').textContent='پخش این فایل ممکن نشد؛ دوباره انتخابش کن.';});else p.pause();
+}
+async function yarNextTrack(){
+ if(!yarTracks.length)return;
+ yarTrackIndex=(yarTrackIndex+1)%yarTracks.length;yarLoadTrack();
+ try{await yarSaveMusic();}catch(e){}
+ document.getElementById('musicPlayer').play().catch(()=>{});
+}
+document.getElementById('musicPlayer').addEventListener('ended',yarNextTrack);
+yarRestoreMusic();
+</script>
+</body>
+</html>
