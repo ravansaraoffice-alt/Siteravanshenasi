@@ -167,7 +167,7 @@ button:disabled{opacity:.6}
 </div>
 
 <script>
-const API_URL = "PASTE_TEST_WORKER_URL_HERE";
+const API_URL = "https://mana-conversation-test.ravansaraoffice.workers.dev";
 let yarManAudioContext = null;
 function unlockYarManAudio(){
  try{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;if(!yarManAudioContext)yarManAudioContext=new AudioContextClass();if(yarManAudioContext.state==='suspended')yarManAudioContext.resume().catch(()=>{});}catch(error){console.warn('Audio unlock unavailable:',error);}
