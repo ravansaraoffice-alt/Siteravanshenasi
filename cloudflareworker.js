@@ -1,7 +1,7 @@
 
 export default {
   async fetch(request, env) {
-    const allowedOrigin = "https://ravansaraoffice-alt.github.io";
+    const allowedOrigin = "https://green-frog-cfea.ravansaraoffice.workers.dev";
     const origin = request.headers.get("Origin");
     const ditfaTtsKey = env.DITFA_TTS_API_KEY || env.DITFA_API_KEY;
 
