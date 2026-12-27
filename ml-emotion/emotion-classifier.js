@@ -18,12 +18,22 @@
       .toLowerCase();
   }
 
+  // Time references are usually context, not emotion. In this small dataset,
+  // "امروز" was spuriously associated with happiness and overpowered anger cues.
+  const NEUTRAL_TIME_WORDS = new Set(["امروز", "دیروز", "فردا"]);
+
   function tokenize(text) {
     const words = normalize(text).match(/[\p{L}\p{N}_]{2,}/gu) || [];
     const features = [];
     for (let i = 0; i < words.length; i++) {
-      features.push(words[i]);
-      if (i > 0) features.push(words[i - 1] + " " + words[i]);
+      if (!NEUTRAL_TIME_WORDS.has(words[i])) features.push(words[i]);
+      if (
+        i > 0 &&
+        !NEUTRAL_TIME_WORDS.has(words[i - 1]) &&
+        !NEUTRAL_TIME_WORDS.has(words[i])
+      ) {
+        features.push(words[i - 1] + " " + words[i]);
+      }
     }
     return features;
   }
