@@ -71,6 +71,31 @@
     return { vocabularySize: vocabulary.size, featureCounts, totals, classCounts, rowCount: rows.length };
   }
 
+  // Explicit emotion words supplement the statistical classifier.
+  const EXPLICIT_CUES = {
+    "خوشحال": ["خوشحال", "شاد", "شادی", "ذوق", "سرحال", "لذت می برم", "خوشبخت"],
+    "ناراحت": ["ناراحت", "غمگین", "غم", "دلم گرفته", "تنهایی", "دلتنگ", "ناامید", "گریه"],
+    "عصبانی": ["عصبانی", "خشمگین", "خشم", "حرصم", "کلافه", "از کوره در"]
+  };
+
+  function explicitEmotionLabels(text) {
+    const source = normalize(text);
+    const found = [];
+    for (const label of LABELS) {
+      const matched = EXPLICIT_CUES[label].some(cue => {
+        let at = source.indexOf(cue);
+        while (at !== -1) {
+          const before = source.slice(Math.max(0, at - 14), at);
+          if (!/(نیست|نیستم|نبود|نباش|نمی|نه)\s*$/.test(before)) return true;
+          at = source.indexOf(cue, at + cue.length);
+        }
+        return false;
+      });
+      if (matched) found.push(label);
+    }
+    return found;
+  }
+
   function getModel() {
     if (!modelPromise) modelPromise = train();
     return modelPromise;
@@ -79,7 +104,19 @@
   async function predict(text) {
     const model = await getModel();
     const features = tokenize(text);
-    if (!features.length) return { label: "نامشخص", confidence: 0, reliable: false };
+    if (!features.length) return { label: "نامشخص", labels: [], confidence: 0, reliable: false };
+
+    const explicitLabels = explicitEmotionLabels(text);
+    if (explicitLabels.length > 1) {
+      return {
+        label: explicitLabels.join(" و "),
+        labels: explicitLabels,
+        confidence: null,
+        reliable: true,
+        multi: true,
+        trainingCount: model.rowCount
+      };
+    }
 
     const scores = LABELS.map(label => {
       const prior = Math.log(model.classCounts[label] / model.rowCount);
@@ -98,8 +135,10 @@
     const confidence = expScores[0] / sum;
     return {
       label: scores[0].label,
+      labels: [scores[0].label],
       confidence: Math.round(confidence * 100),
       reliable: confidence >= 0.55,
+      multi: false,
       trainingCount: model.rowCount
     };
   }
