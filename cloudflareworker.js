@@ -210,6 +210,13 @@ export default {
 
       const body = await request.json();
 
+      // Hard stop: media analysis is temporarily disabled to prevent any AI usage or charges.
+      if (body.action === "analyze_media") {
+        return new Response(JSON.stringify({
+          error: "تحلیل عکس و ویدئو فعلاً غیرفعال است تا هزینه‌ای ایجاد نشود."
+        }), { status: 503, headers });
+      }
+
       if (body.action === "analyze_media") {
         const mediaType = body.mediaType === "video" ? "video" : "image";
         const images = Array.isArray(body.images) ? body.images : [];
