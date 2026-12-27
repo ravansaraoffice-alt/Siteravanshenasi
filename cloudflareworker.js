@@ -238,8 +238,10 @@ export default {
 
         const question = typeof body.question === "string" ? body.question.trim().slice(0, 1000) : "";
         const descriptions = [];
+        let mediaStage = "moondream_start";
         try {
           for (let index = 0; index < images.length; index++) {
+            mediaStage = "moondream_call_frame_" + (index + 1);
             const vision = await env.AI.run("@cf/moondream/moondream3.1-9B-A2B", {
               task: "query",
               image: images[index],
@@ -250,11 +252,12 @@ export default {
               temperature: 0.2,
               max_tokens: 220
             });
-            const description = typeof vision.answer === "string" ? vision.answer.trim()
-              : typeof vision.result?.answer === "string" ? vision.result.answer.trim()
-              : typeof vision.caption === "string" ? vision.caption.trim()
-              : typeof vision.result?.caption === "string" ? vision.result.caption.trim()
-              : typeof vision.response === "string" ? vision.response.trim()
+            mediaStage = "moondream_parse_frame_" + (index + 1);
+            const description = typeof vision?.answer === "string" ? vision.answer.trim()
+              : typeof vision?.result?.answer === "string" ? vision.result.answer.trim()
+              : typeof vision?.caption === "string" ? vision.caption.trim()
+              : typeof vision?.result?.caption === "string" ? vision.result.caption.trim()
+              : typeof vision?.response === "string" ? vision.response.trim()
               : "";
             if (!description) {
               const shape = vision && typeof vision === "object"
@@ -266,6 +269,7 @@ export default {
           }
           if (!descriptions.length) throw new Error("No visual description returned");
 
+          mediaStage = "gemma_call";
           const mediaSummary = descriptions.join("\n");
           const userPrompt = (question || (mediaType === "video" ? "لطفاً این ویدئو را بررسی کن." : "لطفاً این تصویر را بررسی کن.")) +
             "\n\n[توصیف محتوای " + (mediaType === "video" ? "ویدئوی ارسالی" : "تصویر ارسالی") + " بر اساس بررسی دیداری مدل؛ ممکن است خطا داشته باشد]\n" + mediaSummary;
@@ -283,14 +287,23 @@ export default {
             max_tokens: 700,
             chat_template_kwargs: { enable_thinking: false }
           });
+          mediaStage = "gemma_parse";
           const reply =
-            (typeof result.response === "string" && result.response.trim()) ||
+            (typeof result?.response === "string" && result.response.trim()) ||
             (typeof result.choices?.[0]?.message?.content === "string" && result.choices[0].message.content.trim()) ||
             "تصویر دریافت شد، اما نتوانستم پاسخ متنی بسازم.";
           return new Response(JSON.stringify({ reply, mediaDescription: mediaSummary, framesAnalyzed: descriptions.length }), { headers });
         } catch (error) {
-          console.error("Yar-Man media analysis failed:", String(error));
-          return new Response(JSON.stringify({ error: "تحلیل عکس یا ویدئو انجام نشد. ممکن است سرویس موقتاً در دسترس نباشد یا فایل پشتیبانی نشود." }), { status: 502, headers });
+          const detail = String(error && error.message ? error.message : error).slice(0, 500);
+          console.error("YAR_MEDIA_DIAGNOSTIC", JSON.stringify({
+            stage: mediaStage,
+            errorName: error && error.name ? String(error.name) : "Error",
+            detail
+          }));
+          return new Response(JSON.stringify({
+            error: "تحلیل عکس یا ویدئو انجام نشد. ممکن است سرویس موقتاً در دسترس نباشد یا فایل پشتیبانی نشود.",
+            diagnostic: { stage: mediaStage, detail }
+          }), { status: 502, headers });
         }
       }
 
