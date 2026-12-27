@@ -252,7 +252,16 @@ export default {
             });
             const description = typeof vision.answer === "string" ? vision.answer.trim()
               : typeof vision.result?.answer === "string" ? vision.result.answer.trim()
-              : typeof vision.caption === "string" ? vision.caption.trim() : "";
+              : typeof vision.caption === "string" ? vision.caption.trim()
+              : typeof vision.result?.caption === "string" ? vision.result.caption.trim()
+              : typeof vision.response === "string" ? vision.response.trim()
+              : "";
+            if (!description) {
+              const shape = vision && typeof vision === "object"
+                ? { keys: Object.keys(vision), resultKeys: vision.result && typeof vision.result === "object" ? Object.keys(vision.result) : [], answerType: typeof vision.answer, captionType: typeof vision.caption }
+                : { responseType: typeof vision };
+              console.error("Moondream returned no text; response shape:", JSON.stringify(shape));
+            }
             if (description) descriptions.push((mediaType === "video" ? "فریم " + (index + 1) + ": " : "") + description);
           }
           if (!descriptions.length) throw new Error("No visual description returned");
