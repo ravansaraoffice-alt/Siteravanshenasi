@@ -102,6 +102,22 @@
     return found;
   }
 
+  // When the speaker explicitly says they cannot identify their feeling,
+  // do not force one of the three trained labels.
+  const UNCERTAIN_CUES = [
+    "نمی دونم چه حسی دارم",
+    "نمی فهمم چه حسی دارم",
+    "خودمم نمی دونم چه حسی دارم",
+    "نمی توانم احساسمو توضیح بدم",
+    "نمی تونم بفهمم چه حسی دارم",
+    "خودمم نمی فهمم چه حسی دارم"
+  ];
+
+  function expressesEmotionalUncertainty(text) {
+    const source = normalize(text);
+    return UNCERTAIN_CUES.some(cue => source.includes(cue));
+  }
+
   function getModel() {
     if (!modelPromise) modelPromise = train();
     return modelPromise;
@@ -111,6 +127,18 @@
     const model = await getModel();
     const features = tokenize(text);
     if (!features.length) return { label: "نامشخص", labels: [], confidence: 0, reliable: false };
+
+    if (expressesEmotionalUncertainty(text)) {
+      return {
+        label: "نامشخص",
+        labels: [],
+        confidence: 0,
+        reliable: false,
+        multi: false,
+        reason: "emotional_uncertainty",
+        trainingCount: model.rowCount
+      };
+    }
 
     const explicitLabels = explicitEmotionLabels(text);
     if (explicitLabels.length > 1) {
@@ -143,7 +171,7 @@
       label: scores[0].label,
       labels: [scores[0].label],
       confidence: Math.round(confidence * 100),
-      reliable: confidence >= 0.55,
+      reliable: confidence >= 0.65,
       multi: false,
       trainingCount: model.rowCount
     };
