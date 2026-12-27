@@ -91,7 +91,7 @@
           const before = source.slice(Math.max(0, at - 18), at);
           const after = source.slice(at + cue.length, at + cue.length + 18);
           const negatedBefore = /(نیست|نیستم|نبود|نباش|نمی|نه)\s*$/.test(before);
-          const negatedAfter = /^\s*(?:(?:اصلاً|واقعاً|دیگر)\s*)?(?:نیستم|نیست|نیستند|نیستیم|نبودم|نبود|نبوده|نخواهم|نمی\s*(?:شم|شوم|کنم|کنه|کند|کنند))\b/.test(after);
+          const negatedAfter = /^\s*(?:(?:اصلاً|واقعاً|دیگر)\s*)?(?:نیستم|نیست|نیستند|نیستیم|نبودم|نبود|نبوده|نخواهم|نمی\s*(?:شم|شوم|کنم|کنه|کند|کنند))(?=$|[\s،.!؟])/.test(after);
           if (!negatedBefore && !negatedAfter) return true;
           at = source.indexOf(cue, at + cue.length);
         }
