@@ -111,6 +111,7 @@ button:disabled{opacity:.6}
 <button id="micButton" type="button" onclick="toggleVoice()" aria-label="شروع صحبت">🎙️</button>
 </div>
 <div id="voiceStatus" style="font-size:11px;color:#a5b4fc;margin-top:9px;text-align:center">برای صحبت، میکروفون را بزن</div>
+<div id="emotionStatus" style="font-size:11px;color:#c4b5fd;margin-top:8px;text-align:center">مدل احساسات در حال آماده‌سازی است...</div>
 
 
 </div>
@@ -166,6 +167,7 @@ button:disabled{opacity:.6}
 <div class="note">یار من؛ همراه هوشمند شما<br>نسخهٔ اولیه</div>
 </div>
 
+<script src="./ml-emotion/emotion-classifier.js"></script>
 <script>
 const API_URL = "https://mana-conversation-test.ravansaraoffice.workers.dev";
 let yarManAudioContext = null;
@@ -182,7 +184,19 @@ async function send(){
  input.value='';button.disabled=true;
  const waiting=document.createElement('div');waiting.className='msg bot';waiting.textContent='مانا در حال فکر کردن است...';box.appendChild(waiting);box.scrollTop=box.scrollHeight;
  try{
-  const nextMessages=[...manaConversation,{role:'user',content:value}].slice(-12);
+  let emotion={label:'نامشخص',confidence:0};
+  try{
+   emotion=await window.ManaEmotionModel.predict(value);
+   const emotionStatus=document.getElementById('emotionStatus');
+   emotionStatus.textContent='برداشت آزمایشی از پیام: '+emotion.label+' · اطمینان محاسباتی '+emotion.confidence+'٪ (تشخیص قطعی نیست)';
+  }catch(emotionError){
+   console.warn('Mana emotion model unavailable:',emotionError);
+   document.getElementById('emotionStatus').textContent='مدل احساسات فعلاً در دسترس نیست؛ گفتگو بدون آن ادامه پیدا می‌کند.';
+  }
+  const guidedValue=emotion.label!=='نامشخص'
+   ? '[برآورد آزمایشی احساس پیام: '+emotion.label+'. این فقط یک سرنخ احتمالی است، نه تشخیص قطعی؛ به متن و توضیح خود کاربر اولویت بده.]\\n'+value
+   : value;
+  const nextMessages=[...manaConversation,{role:'user',content:guidedValue}].slice(-12);
   const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:nextMessages})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'ارتباط با سرور برقرار نشد.');
   const reply=data.reply||'پاسخی دریافت نشد.';
