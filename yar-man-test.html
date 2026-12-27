@@ -39,10 +39,6 @@ button{background:#6366f1;color:white;border:0;border-radius:12px;padding:12px 1
 button:disabled{opacity:.6}
 .speak-button{display:inline-block;margin-top:9px;padding:8px 12px;background:#334155;color:#e2e8f0;border:1px solid #475569;border-radius:10px;font-size:12px}
 .speak-button:disabled{opacity:.6}
-.media-tools{margin-top:12px;padding:11px;background:#0f172a;border:1px solid #334155;border-radius:12px}
-.media-row{display:flex;gap:8px;flex-wrap:wrap}
-.media-row button{flex:1;min-width:120px;font-size:12px}
-#mediaStatus{font-size:11px;color:#cbd5e1;line-height:1.9;margin-top:8px;text-align:center;overflow-wrap:anywhere}
 
 .note{color:#94a3b8;font-size:11px;line-height:2;margin-top:20px;text-align:center}
 
@@ -119,9 +115,6 @@ button:disabled{opacity:.6}
 <div id="voiceStatus" style="font-size:11px;color:#a5b4fc;margin-top:9px;text-align:center">برای صحبت، میکروفون را بزن</div>
 <div id="emotionStatus" style="font-size:11px;color:#c4b5fd;margin-top:8px;text-align:center">مدل احساسات در حال آماده‌سازی است...</div>
 
-<div class="media-tools" aria-live="polite">
- <div class="media-status">📷 تحلیل عکس و ویدئو فعلاً غیرفعال است تا هزینهٔ ناخواسته ایجاد نشود.</div>
-</div>
 
 
 </div>
@@ -223,7 +216,6 @@ async function send(){
  }catch(error){console.error(error);waiting.textContent='ارتباط با هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کن.';}
  button.disabled=false;box.scrollTop=box.scrollHeight;
 }
-// Image and video analysis is temporarily disabled to prevent accidental AI usage.
 function createSpeakButton(text){
  const button=document.createElement('button');button.className='speak-button';button.textContent='🔊 دریافت صدا';
  const fullSpeechText=String(text||'').trim();let speechText=fullSpeechText.slice(0,500);
