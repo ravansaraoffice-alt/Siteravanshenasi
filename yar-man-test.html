@@ -207,10 +207,45 @@ async function send(){
   const data=await response.json();if(!response.ok)throw new Error(data.error||'ارتباط با سرور برقرار نشد.');
   const reply=data.reply||'پاسخی دریافت نشد.';
   manaConversation=[...nextMessages,{role:'assistant',content:reply}].slice(-12);
-  waiting.textContent=reply;waiting.appendChild(createSpeakButton(reply));
+  waiting.textContent=reply;waiting.appendChild(createSpeakButton(reply));waiting.appendChild(createCopyButton(reply));
  }catch(error){console.error(error);waiting.textContent='ارتباط با هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کن.';}
  button.disabled=false;box.scrollTop=box.scrollHeight;
 }
+function createCopyButton(text){
+ const button=document.createElement('button');
+ button.className='speak-button';
+ button.style.display='block';
+ button.style.marginTop='8px';
+ button.textContent='📋 کپی پاسخ مانا';
+ button.onclick=async function(){
+  const value=String(text||'');
+  try{
+   if(navigator.clipboard&&window.isSecureContext){
+    await navigator.clipboard.writeText(value);
+   }else{
+    const area=document.createElement('textarea');
+    area.value=value;
+    area.setAttribute('readonly','');
+    area.style.position='fixed';
+    area.style.opacity='0';
+    area.style.left='-9999px';
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0,area.value.length);
+    const copied=document.execCommand('copy');
+    area.remove();
+    if(!copied)throw new Error('copy unavailable');
+   }
+   button.textContent='✓ کپی شد';
+   setTimeout(()=>{button.textContent='📋 کپی پاسخ مانا';},1800);
+  }catch(error){
+   button.textContent='کپی نشد؛ متن را انتخاب کن';
+   setTimeout(()=>{button.textContent='📋 کپی پاسخ مانا';},2500);
+  }
+ };
+ return button;
+}
+
 function createSpeakButton(text){
  const button=document.createElement('button');button.className='speak-button';button.textContent='🔊 دریافت صدا';
  const fullSpeechText=String(text||'').trim();let speechText=fullSpeechText.slice(0,500);
