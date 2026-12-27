@@ -153,6 +153,21 @@
         confidence: null,
         reliable: true,
         multi: true,
+        source: "explicit",
+        trainingCount: model.rowCount
+      };
+    }
+
+    // A single clear text cue should not be overruled by weak statistics
+    // from the small training set.
+    if (explicitLabels.length === 1) {
+      return {
+        label: explicitLabels[0],
+        labels: explicitLabels,
+        confidence: null,
+        reliable: true,
+        multi: false,
+        source: "explicit",
         trainingCount: model.rowCount
       };
     }
