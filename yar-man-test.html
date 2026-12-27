@@ -189,7 +189,9 @@ async function send(){
    emotion=await window.ManaEmotionModel.predict(value);
    const emotionStatus=document.getElementById('emotionStatus');
    emotionStatus.textContent=emotion.reliable
-    ? 'برداشت احتمالی از پیام: '+emotion.label+' · اطمینان '+emotion.confidence+'٪ (قطعی نیست)'
+    ? (emotion.multi
+       ? 'چند احساس احتمالی: '+emotion.label+' · برداشت آزمایشی (قطعی نیست)'
+       : 'برداشت احتمالی از پیام: '+emotion.label+' · اطمینان '+emotion.confidence+'٪ (قطعی نیست)')
     : 'احساس پیام نامشخص است؛ مانا بدون حدس‌زدن پاسخ می‌دهد.';
   }catch(emotionError){
    console.warn('Mana emotion model unavailable:',emotionError);
@@ -198,7 +200,7 @@ async function send(){
   // Only pass emotion hints when the classifier marks the result reliable.
   // Low-confidence predictions are treated as unknown, never as a forced emotion.
   const guidedValue=emotion.reliable===true && emotion.label!=='نامشخص'
-   ? '[برآورد احتمالی احساس پیام: '+emotion.label+'. این فقط یک سرنخ است، نه تشخیص قطعی؛ به متن و توضیح خود کاربر اولویت بده.]\\n'+value
+   ? '[برآورد احتمالی احساس پیام: '+emotion.label+'. '+(emotion.multi?'ممکن است چند احساس هم‌زمان وجود داشته باشد. ':'')+'این فقط یک سرنخ است، نه تشخیص قطعی؛ به متن و توضیح خود کاربر اولویت بده.]\\n'+value
    : value;
   const nextMessages=[...manaConversation,{role:'user',content:guidedValue}].slice(-12);
   const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:nextMessages})});
