@@ -1,6 +1,38 @@
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+
+    // Serve only the two explicitly allowed public test assets. This branch
+    // intentionally runs before reading env or any API secrets.
+    if (request.method === "GET" &&
+        (url.pathname === "/yar-man-test.html" ||
+         url.pathname === "/ml-emotion/emotion-classifier.js")) {
+      const isPage = url.pathname === "/yar-man-test.html";
+      const assetUrl = isPage
+        ? "https://raw.githubusercontent.com/ravansaraoffice-alt/Siteravanshenasi/mana-emotion-ml-test/yar-man-test.html"
+        : "https://raw.githubusercontent.com/ravansaraoffice-alt/Siteravanshenasi/mana-emotion-ml-test/ml-emotion/emotion-classifier.js";
+      try {
+        const assetResponse = await fetch(assetUrl);
+        if (!assetResponse.ok) {
+          return new Response("Test asset not found", { status: 404 });
+        }
+        const assetHeaders = new Headers({
+          "Content-Type": isPage
+            ? "text/html; charset=utf-8"
+            : "application/javascript; charset=utf-8",
+          "X-Content-Type-Options": "nosniff",
+          "Cache-Control": "public, max-age=60"
+        });
+        return new Response(await assetResponse.arrayBuffer(), {
+          status: 200,
+          headers: assetHeaders
+        });
+      } catch {
+        return new Response("Test asset temporarily unavailable", { status: 502 });
+      }
+    }
+
     const allowedOrigin = "https://green-frog-cfea.ravansaraoffice.workers.dev";
     const origin = request.headers.get("Origin");
     const ditfaTtsKey = env.DITFA_TTS_API_KEY || env.DITFA_API_KEY;
@@ -12,7 +44,8 @@ export default {
       "Vary": "Origin"
     };
 
-    if (origin && origin !== allowedOrigin) {
+    const workerOrigin = url.origin;
+    if (origin && origin !== allowedOrigin && origin !== workerOrigin) {
       return new Response("Forbidden", { status: 403 });
     }
 
