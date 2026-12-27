@@ -11,7 +11,7 @@ export default {
       const isPage = url.pathname === "/yar-man-test.html";
       const assetUrl = isPage
         ? "https://raw.githubusercontent.com/ravansaraoffice-alt/Siteravanshenasi/mana-emotion-ml-test/yar-man-test.html"
-        : "https://raw.githubusercontent.com/ravansaraoffice-alt/Siteravanshenasi/mana-emotion-ml-test/ml-emotion/emotion-classifier.js";
+        : "https://raw.githubusercontent.com/ravansaraoffice-alt/Siteravanshenasi/mana-emotion-ml-test/ml-emotion/emotion-classifier.js?v=20261227d";
       try {
         const assetResponse = await fetch(assetUrl);
         if (!assetResponse.ok) {
