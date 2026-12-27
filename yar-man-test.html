@@ -206,7 +206,9 @@ async function send(){
    emotionStatus.textContent=emotion.reliable
     ? (emotion.multi
        ? 'چند احساس احتمالی: '+emotion.label+' · برداشت آزمایشی (قطعی نیست)'
-       : 'برداشت احتمالی از پیام: '+emotion.label+' · اطمینان '+emotion.confidence+'٪ (قطعی نیست)')
+       : emotion.source==='explicit'
+        ? 'نشانهٔ احساسی در متن: '+emotion.label+' · برداشت آزمایشی (قطعی نیست)'
+        : 'برداشت احتمالی از پیام: '+emotion.label+' · اطمینان '+emotion.confidence+'٪ (قطعی نیست)')
     : 'احساس پیام نامشخص است؛ مانا بدون حدس‌زدن پاسخ می‌دهد.';
   }catch(emotionError){
    console.warn('Mana emotion model unavailable:',emotionError);
