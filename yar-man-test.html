@@ -34,6 +34,7 @@ h2{font-size:16px;margin:22px 4px 12px}
 .user{background:#312e81;text-align:left}
 .inputrow{display:flex;gap:8px;margin-top:12px}
 input{flex:1;min-width:0;background:#0b1120;color:white;border:1px solid #475569;border-radius:12px;padding:13px;font-family:Tahoma;font-size:16px;line-height:1.4;}
+#question{flex:1;min-width:0;width:100%;min-height:54px;max-height:180px;resize:vertical;overflow-y:auto;background:#0b1120;color:white;border:1px solid #475569;border-radius:12px;padding:13px;font-family:Tahoma;font-size:16px;line-height:1.7;}
 button{background:#6366f1;color:white;border:0;border-radius:12px;padding:12px 16px;font-family:Tahoma;cursor:pointer}
 button:disabled{opacity:.6}
 .speak-button{display:inline-block;margin-top:9px;padding:8px 12px;background:#334155;color:#e2e8f0;border:1px solid #475569;border-radius:10px;font-size:12px}
@@ -106,7 +107,7 @@ button:disabled{opacity:.6}
 <div id="messages"><div class="msg bot">سلام! من یار من هستم 🌱
 این نسخه برای آزمایش پیوستگی مکالمه ماناست. تاریخچه فقط تا وقتی این صفحه باز است نگهداری می‌شود.</div></div>
 <div class="inputrow">
-<input id="question" placeholder="اینجا بنویس یا با میکروفون صحبت کن...">
+<textarea id="question" rows="2" placeholder="اینجا بنویس یا با میکروفون صحبت کن..." aria-label="متن پیام"></textarea>
 <button id="sendButton" onclick="send()">ارسال</button>
 <button id="micButton" type="button" onclick="toggleVoice()" aria-label="شروع صحبت">🎙️</button>
 </div>
@@ -320,7 +321,8 @@ questionInput.addEventListener('focus',keepQuestionVisible);
 if(window.visualViewport){
  window.visualViewport.addEventListener('resize',keepQuestionVisible);
 }
-document.getElementById('question').addEventListener('keydown',function(e){if(e.key==='Enter')send();});
+questionInput.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,180)+'px';});
+questionInput.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
 
 /* ساعت، تاریخ شمسی و بازار */
 const yarMonths=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
