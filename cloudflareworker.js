@@ -210,6 +210,81 @@ export default {
 
       const body = await request.json();
 
+      if (body.action === "analyze_media") {
+        const mediaType = body.mediaType === "video" ? "video" : "image";
+        const images = Array.isArray(body.images) ? body.images : [];
+        if (images.length < 1 || images.length > 4 ||
+            images.some(item => typeof item !== "string" ||
+              !/^data:image\/(?:jpeg|png|webp);base64,/i.test(item) ||
+              item.length > 5_800_000)) {
+          return new Response(JSON.stringify({ error: "تصویر یا فریم‌های ویدئو معتبر نیستند یا حجمشان بیش از حد مجاز است." }), { status: 400, headers });
+        }
+
+        let suppliedMessages = Array.isArray(body.messages) ? body.messages : [];
+        if (suppliedMessages.length > 12) {
+          return new Response(JSON.stringify({ error: "تاریخچه مکالمه نامعتبر است." }), { status: 400, headers });
+        }
+        const conversationMessages = suppliedMessages.map(message => ({
+          role: message && message.role,
+          content: message && typeof message.content === "string" ? message.content.trim() : ""
+        }));
+        if (conversationMessages.some(message =>
+          !["user", "assistant"].includes(message.role) ||
+          !message.content || message.content.length > 4000
+        ) || conversationMessages.reduce((total, message) => total + message.content.length, 0) > 12000 ||
+            (conversationMessages.length && conversationMessages[conversationMessages.length - 1].role !== "user")) {
+          return new Response(JSON.stringify({ error: "پیام‌های گفتگو نامعتبر یا بیش از حد طولانی هستند." }), { status: 400, headers });
+        }
+
+        const question = typeof body.question === "string" ? body.question.trim().slice(0, 1000) : "";
+        const descriptions = [];
+        try {
+          for (let index = 0; index < images.length; index++) {
+            const vision = await env.AI.run("@cf/moondream/moondream3.1-9B-A2B", {
+              task: "query",
+              image: images[index],
+              question: mediaType === "video"
+                ? "این فریم از یک ویدئو است. فقط چیزهایی را که واقعاً در تصویر دیده می‌شود، اشیا، افراد، نوشته‌های خوانا و کنش قابل مشاهده را به فارسی توصیف کن. حدس نزن."
+                : "این تصویر را به فارسی توصیف کن. اشیا، افراد، محیط و نوشته‌های خوانا را بیان کن. درباره هویت افراد یا چیزهای نامشخص حدس نزن.",
+              reasoning: false,
+              temperature: 0.2,
+              max_tokens: 220
+            });
+            const description = typeof vision.answer === "string" ? vision.answer.trim()
+              : typeof vision.result?.answer === "string" ? vision.result.answer.trim()
+              : typeof vision.caption === "string" ? vision.caption.trim() : "";
+            if (description) descriptions.push((mediaType === "video" ? "فریم " + (index + 1) + ": " : "") + description);
+          }
+          if (!descriptions.length) throw new Error("No visual description returned");
+
+          const mediaSummary = descriptions.join("\n");
+          const userPrompt = (question || (mediaType === "video" ? "لطفاً این ویدئو را بررسی کن." : "لطفاً این تصویر را بررسی کن.")) +
+            "\n\n[توصیف محتوای " + (mediaType === "video" ? "ویدئوی ارسالی" : "تصویر ارسالی") + " بر اساس بررسی دیداری مدل؛ ممکن است خطا داشته باشد]\n" + mediaSummary;
+          if (!conversationMessages.length) conversationMessages.push({ role: "user", content: userPrompt });
+          else conversationMessages[conversationMessages.length - 1].content += "\n\n" + userPrompt;
+
+          const result = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
+            messages: [
+              {
+                role: "system",
+                content: "تو مانا، دستیار فارسی‌زبان مهربان، صمیمی، دقیق و صادق هستی. بر اساس متن و توصیف دیداری ارائه‌شده پاسخ بده. توصیف دیداری ممکن است اشتباه باشد؛ اگر چیزی روشن نیست، با قطعیت ادعا نکن. درباره هویت افراد حدس نزن. پاسخ طبیعی و متناسب با سؤال کاربر بده."
+              },
+              ...conversationMessages
+            ],
+            max_tokens: 700,
+            chat_template_kwargs: { enable_thinking: false }
+          });
+          const reply =
+            (typeof result.response === "string" && result.response.trim()) ||
+            (typeof result.choices?.[0]?.message?.content === "string" && result.choices[0].message.content.trim()) ||
+            "تصویر دریافت شد، اما نتوانستم پاسخ متنی بسازم.";
+          return new Response(JSON.stringify({ reply, mediaDescription: mediaSummary, framesAnalyzed: descriptions.length }), { headers });
+        } catch (error) {
+          console.error("Yar-Man media analysis failed:", String(error));
+          return new Response(JSON.stringify({ error: "تحلیل عکس یا ویدئو انجام نشد. ممکن است سرویس موقتاً در دسترس نباشد یا فایل پشتیبانی نشود." }), { status: 502, headers });
+        }
+      }
+
       if (body.action === "transcribe") {
         const contentType = request.headers.get("Content-Type") || "";
         if (!contentType.startsWith("audio/")) {
