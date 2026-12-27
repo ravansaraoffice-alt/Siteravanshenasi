@@ -39,6 +39,11 @@ button{background:#6366f1;color:white;border:0;border-radius:12px;padding:12px 1
 button:disabled{opacity:.6}
 .speak-button{display:inline-block;margin-top:9px;padding:8px 12px;background:#334155;color:#e2e8f0;border:1px solid #475569;border-radius:10px;font-size:12px}
 .speak-button:disabled{opacity:.6}
+.media-tools{margin-top:12px;padding:11px;background:#0f172a;border:1px solid #334155;border-radius:12px}
+.media-row{display:flex;gap:8px;flex-wrap:wrap}
+.media-row button{flex:1;min-width:120px;font-size:12px}
+#mediaStatus{font-size:11px;color:#cbd5e1;line-height:1.9;margin-top:8px;text-align:center;overflow-wrap:anywhere}
+
 .note{color:#94a3b8;font-size:11px;line-height:2;margin-top:20px;text-align:center}
 
 .clock-panel,.market-panel{background:#172033;border:1px solid #263449;border-radius:18px;padding:15px;margin:0 0 18px}
@@ -114,6 +119,15 @@ button:disabled{opacity:.6}
 <div id="voiceStatus" style="font-size:11px;color:#a5b4fc;margin-top:9px;text-align:center">برای صحبت، میکروفون را بزن</div>
 <div id="emotionStatus" style="font-size:11px;color:#c4b5fd;margin-top:8px;text-align:center">مدل احساسات در حال آماده‌سازی است...</div>
 
+<div class="media-tools">
+ <input id="mediaInput" type="file" accept="image/*,video/*" hidden>
+ <div class="media-row">
+  <button type="button" onclick="document.getElementById('mediaInput').click()">📷 عکس یا 🎬 ویدئو</button>
+  <button type="button" id="mediaSendButton" onclick="analyzeMedia()">بررسی با مانا</button>
+ </div>
+ <div id="mediaStatus">می‌توانی عکس یا ویدئویی از گوشی انتخاب کنی.</div>
+</div>
+
 
 </div>
 
@@ -168,7 +182,7 @@ button:disabled{opacity:.6}
 <div class="note">یار من؛ همراه هوشمند شما<br>نسخهٔ اولیه</div>
 </div>
 
-<script src="./ml-emotion/emotion-classifier.js?v=20261227b"></script>
+<script src="./ml-emotion/emotion-classifier.js?v=20261227c"></script>
 <script>
 const API_URL = "https://mana-conversation-test.ravansaraoffice.workers.dev";
 let yarManAudioContext = null;
@@ -212,6 +226,97 @@ async function send(){
  }catch(error){console.error(error);waiting.textContent='ارتباط با هوش مصنوعی برقرار نشد. لطفاً دوباره تلاش کن.';}
  button.disabled=false;box.scrollTop=box.scrollHeight;
 }
+let selectedMediaFile = null;
+document.getElementById("mediaInput").addEventListener("change", function(){
+ selectedMediaFile=this.files&&this.files[0]?this.files[0]:null;
+ const status=document.getElementById("mediaStatus");
+ if(!selectedMediaFile){status.textContent="فایلی انتخاب نشده است.";return;}
+ const isVideo=selectedMediaFile.type.startsWith("video/");
+ const isImage=selectedMediaFile.type.startsWith("image/");
+ if(!isVideo&&!isImage){selectedMediaFile=null;status.textContent="فقط عکس یا ویدئو انتخاب کن.";return;}
+ status.textContent=(isVideo?"ویدئو: ":"عکس: ")+selectedMediaFile.name+" · "+(selectedMediaFile.size/1024/1024).toFixed(1)+" مگابایت";
+});
+function readFileAsDataURL(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result||""));
+  reader.onerror=()=>reject(new Error("خواندن فایل از گوشی ناموفق بود."));
+  reader.readAsDataURL(file);
+ });
+}
+function canvasFrameData(videoOrImage,width,height){
+ const scale=Math.min(1,1024/Math.max(width,height));
+ const canvas=document.createElement("canvas");
+ canvas.width=Math.max(1,Math.round(width*scale));
+ canvas.height=Math.max(1,Math.round(height*scale));
+ const context=canvas.getContext("2d",{alpha:false});
+ if(!context)throw new Error("پردازش تصویر در این مرورگر پشتیبانی نمی‌شود.");
+ context.drawImage(videoOrImage,0,0,canvas.width,canvas.height);
+ return canvas.toDataURL("image/jpeg",0.78);
+}
+async function prepareMediaImages(file){
+ if(file.type.startsWith("image/")){
+  if(file.size>12*1024*1024)throw new Error("حجم عکس باید کمتر از ۱۲ مگابایت باشد.");
+  const source=await readFileAsDataURL(file);
+  const image=new Image();
+  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("باز کردن عکس ناموفق بود."));image.src=source;});
+  return [canvasFrameData(image,image.naturalWidth,image.naturalHeight)];
+ }
+ if(file.size>30*1024*1024)throw new Error("حجم ویدئو باید کمتر از ۳۰ مگابایت باشد.");
+ const url=URL.createObjectURL(file),video=document.createElement("video");
+ video.preload="auto";video.muted=true;video.playsInline=true;video.src=url;
+ try{
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error("خواندن ویدئو بیش از حد طول کشید.")),20000);
+   video.onloadedmetadata=()=>{clearTimeout(timer);resolve();};
+   video.onerror=()=>{clearTimeout(timer);reject(new Error("این قالب ویدئو در Safari قابل خواندن نیست."));};
+   video.load();
+  });
+  if(!Number.isFinite(video.duration)||video.duration<=0)throw new Error("مدت ویدئو قابل تشخیص نیست.");
+  if(video.duration>60)throw new Error("برای این نسخه، ویدئو باید حداکثر ۶۰ ثانیه باشد.");
+  const times=[0.08,0.36,0.64,0.92].map(f=>Math.min(Math.max(0,video.duration-0.08),video.duration*f));
+  const frames=[];
+  for(const time of times){
+   if(frames.length&&Math.abs(time-times[frames.length-1])<0.25)continue;
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error("استخراج فریم ویدئو ناموفق بود.")),12000);
+    video.onseeked=()=>{clearTimeout(timer);resolve();};
+    video.onerror=()=>{clearTimeout(timer);reject(new Error("خواندن فریم ویدئو ناموفق بود."));};
+    video.currentTime=time;
+   });
+   frames.push(canvasFrameData(video,video.videoWidth,video.videoHeight));
+  }
+  if(!frames.length)throw new Error("هیچ فریمی از ویدئو خوانده نشد.");
+  return frames;
+ }finally{URL.revokeObjectURL(url);video.removeAttribute("src");video.load();}
+}
+async function analyzeMedia(){
+ const file=selectedMediaFile,button=document.getElementById("mediaSendButton"),status=document.getElementById("mediaStatus");
+ if(!file){status.textContent="اول عکس یا ویدئو را انتخاب کن.";return;}
+ if(button.disabled)return;
+ button.disabled=true;status.textContent="در حال آماده‌سازی فایل برای تحلیل...";
+ const box=document.getElementById("messages"),question=document.getElementById("question");
+ const isVideo=file.type.startsWith("video/");
+ const userText=question.value.trim()||(isVideo?"لطفاً این ویدئو را بررسی کن.":"لطفاً این تصویر را بررسی کن.");
+ const nextMessages=[...manaConversation,{role:"user",content:userText}].slice(-12);
+ try{
+  const images=await prepareMediaImages(file);
+  status.textContent="در حال بررسی "+(isVideo?"فریم‌های ویدئو":"تصویر")+" با هوش مصنوعی...";
+  const userMsg=document.createElement("div");userMsg.className="msg user";userMsg.textContent=(isVideo?"🎬 ویدئو: ":"📷 تصویر: ")+file.name+"\n"+userText;box.appendChild(userMsg);
+  const waiting=document.createElement("div");waiting.className="msg bot";waiting.textContent="مانا در حال بررسی فایل است...";box.appendChild(waiting);
+  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"analyze_media",mediaType:isVideo?"video":"image",images,question:userText,messages:nextMessages})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"تحلیل فایل ناموفق بود.");
+  const reply=data.reply||"فایل بررسی شد، اما پاسخی دریافت نشد.";
+  manaConversation=[...nextMessages,{role:"assistant",content:reply}].slice(-12);
+  waiting.textContent=reply;waiting.appendChild(createSpeakButton(reply));waiting.appendChild(createCopyButton(reply));
+  question.value="";question.style.height="auto";status.textContent="✓ تحلیل تمام شد؛ "+(isVideo?(data.framesAnalyzed||images.length)+" فریم بررسی شد.":"عکس بررسی شد.");
+  selectedMediaFile=null;document.getElementById("mediaInput").value="";
+ }catch(error){
+  console.error("Mana media analysis:",error);
+  status.textContent=error.message||"تحلیل فایل انجام نشد؛ دوباره تلاش کن.";
+ }finally{button.disabled=false;box.scrollTop=box.scrollHeight;}
+}
+
 function createCopyButton(text){
  const button=document.createElement('button');
  button.className='speak-button';
