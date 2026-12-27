@@ -22,7 +22,7 @@ export default {
             ? "text/html; charset=utf-8"
             : "application/javascript; charset=utf-8",
           "X-Content-Type-Options": "nosniff",
-          "Cache-Control": "public, max-age=60"
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"
         });
         return new Response(await assetResponse.arrayBuffer(), {
           status: 200,
