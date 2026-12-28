@@ -96,3 +96,5 @@ export default {
     }
   }
 };
+
+// Harmless build trigger: no runtime behavior change.
