@@ -2,10 +2,38 @@ export default {
   async fetch(request, env) {
     const allowedOrigin = "https://green-frog-cfea.ravansaraoffice.workers.dev";
     const origin = request.headers.get("Origin");
+
+    // Private access gate for the isolated multi-agent test endpoint.
+    const hasPretestAccess = (req) => {
+      const expected = env.MANA_PRETEST_TOKEN;
+      const supplied = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+      if (typeof expected !== "string" || expected.length < 32 || !supplied) return false;
+      const a = new TextEncoder().encode(expected);
+      const b = new TextEncoder().encode(supplied);
+      if (a.length !== b.length) return false;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+      return diff === 0;
+    };
+
+    // Shared approximate limiter; fail closed if the binding is missing or unavailable.
+    const checkPretestRateLimit = async () => {
+      if (!env.MANA_PRETEST_LIMITER || typeof env.MANA_PRETEST_LIMITER.limit !== "function") {
+        return { ok: false, status: 503, error: "Pretest rate limiter is not configured" };
+      }
+      try {
+        const { success } = await env.MANA_PRETEST_LIMITER.limit({ key: "mana-private-pretest" });
+        return success
+          ? { ok: true }
+          : { ok: false, status: 429, error: "Pretest rate limit exceeded; try again later" };
+      } catch {
+        return { ok: false, status: 503, error: "Pretest rate limiter is unavailable" };
+      }
+    };
     const headers = {
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Vary": "Origin",
       "Cache-Control": "no-store"
     };
@@ -27,6 +55,13 @@ export default {
     }
     if (request.method !== "POST") {
       return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers });
+    }
+    if (!hasPretestAccess(request)) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
+    }
+    const rate = await checkPretestRateLimit();
+    if (!rate.ok) {
+      return new Response(JSON.stringify({ error: rate.error }), { status: rate.status, headers });
     }
     if (!env.AI) {
       return new Response(JSON.stringify({ error: "Cloudflare AI binding is missing" }), { status: 503, headers });
