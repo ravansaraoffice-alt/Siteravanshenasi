@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>آزمایشگاه همکاری مانا و همراه مانا</title>
+  <style>
+    :root{color-scheme:light}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f3f5f8;color:#202936;font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+    main{width:min(760px,100%);margin:0 auto;padding:22px 15px 48px}
+    header,.panel{background:#fff;border:1px solid #e3e8ef;border-radius:16px;padding:18px;margin-bottom:15px}
+    h1{font-size:21px;margin:0 0 7px;color:#183b4e}
+    h2{font-size:17px;margin:0 0 12px}
+    p{margin:6px 0;color:#586575;font-size:13px}
+    label{display:block;font-size:14px;font-weight:bold;margin:12px 0 6px}
+    input,textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font:inherit;font-size:15px;background:#fff;color:#17212b}
+    textarea{min-height:130px;resize:vertical}
+    button{width:100%;border:0;border-radius:10px;background:#176b68;color:white;padding:13px;font:inherit;font-weight:bold;margin-top:14px}
+    button:disabled{opacity:.55}
+    .notice{background:#fff8e8;border:1px solid #f0d99c;border-radius:10px;padding:11px;font-size:12px;color:#70531c;margin-top:12px}
+    .result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9fb;border-radius:10px;padding:13px;min-height:55px;font-size:14px}
+    .muted{color:#667085;font-size:12px}
+    .status{font-size:13px;margin-top:10px;min-height:24px}
+    @media(min-width:600px){main{padding-top:36px}.panel,header{padding:22px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>آزمایشگاه همکاری مانا و همراه مانا</h1>
+    <p>محیط آزمایشی مستقل؛ جدا از نسخهٔ اصلی یار من.</p>
+    <div class="notice">این صفحه هنوز به Worker نهایی متصل نشده است. تا زمانی که نشانی دقیق Worker وارد و اتصال مجاز تنظیم نشود، هیچ درخواستی ارسال نکن. هر بار فشردن دکمهٔ اجرا می‌تواند از سهمیهٔ هوش مصنوعی استفاده کند.</div>
+  </header>
+
+  <section class="panel">
+    <h2>تنظیم اتصال خصوصی</h2>
+    <label for="endpoint">نشانی کامل Worker آزمایشی</label>
+    <input id="endpoint" type="url" inputmode="url" autocomplete="off" placeholder="پس از تأیید نشانی Worker وارد شود">
+    <label for="token">توکن دسترسی (Secret)</label>
+    <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="توکن را فقط در این صفحه وارد کن">
+    <p class="muted">توکن در این صفحه ذخیره نمی‌شود؛ در نشانی، فایل یا حافظهٔ دائمی قرار نمی‌گیرد و پس از هر تلاش پاک می‌شود.</p>
+    <label for="prompt">پیام آزمایشی</label>
+    <textarea id="prompt" maxlength="4000" placeholder="پیام موردنظر برای آزمایش را بنویس..."></textarea>
+    <button id="run" type="button">اجرای آزمایش همکاری</button>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <h2>تحلیل مستقل همراه مانا</h2>
+    <div id="companion" class="result">هنوز آزمایشی اجرا نشده است.</div>
+  </section>
+  <section class="panel">
+    <h2>پاسخ نهایی مانا</h2>
+    <div id="mana" class="result">هنوز آزمایشی اجرا نشده است.</div>
+  </section>
+  <p class="muted">نسخهٔ آزمایشی است؛ خروجی‌ها برای ارزیابی پژوهشی‌اند و نباید بدون بررسی به‌عنوان پاسخ قطعی تلقی شوند.</p>
+</main>
+<script>
+(() => {
+  const endpoint = document.getElementById("endpoint");
+  const token = document.getElementById("token");
+  const prompt = document.getElementById("prompt");
+  const run = document.getElementById("run");
+  const status = document.getElementById("status");
+  const companion = document.getElementById("companion");
+  const mana = document.getElementById("mana");
+
+  run.addEventListener("click", async () => {
+    const url = endpoint.value.trim();
+    const secret = token.value;
+    const message = prompt.value.trim();
+
+    if (!url || !secret || !message) {
+      status.textContent = "نشانی Worker، توکن و متن پیام را کامل کن.";
+      return;
+    }
+    let parsed;
+    try { parsed = new URL(url); } catch {
+      status.textContent = "نشانی Worker معتبر نیست.";
+      token.value = "";
+      return;
+    }
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+      status.textContent = "فقط نشانی HTTPS معتبر مجاز است.";
+      token.value = "";
+      return;
+    }
+    if (message.length > 4000) {
+      status.textContent = "متن پیام نباید بیشتر از ۴۰۰۰ نویسه باشد.";
+      token.value = "";
+      return;
+    }
+
+    run.disabled = true;
+    status.textContent = "در حال ارسال درخواست آزمایشی...";
+    companion.textContent = "در انتظار پاسخ...";
+    mana.textContent = "در انتظار پاسخ...";
+    try {
+      const response = await fetch(parsed.href, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + secret
+        },
+        body: JSON.stringify({ prompt: message }),
+        cache: "no-store",
+        credentials: "omit"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || ("خطای اتصال: " + response.status));
+      }
+      companion.textContent = data.collaboration?.companionAnalysis || "تحلیل همراه دریافت نشد.";
+      mana.textContent = data.reply || "پاسخ مانا دریافت نشد.";
+      status.textContent = "پاسخ دریافت شد. برای ثبت پژوهشی، خروجی را جداگانه در برگهٔ ثبت آزمایش وارد کن.";
+    } catch (error) {
+      companion.textContent = "پاسخی دریافت نشد.";
+      mana.textContent = "پاسخی دریافت نشد.";
+      status.textContent = "اجرای آزمایش ناموفق بود: " + (error?.message || "خطای نامشخص");
+    } finally {
+      token.value = "";
+      run.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
