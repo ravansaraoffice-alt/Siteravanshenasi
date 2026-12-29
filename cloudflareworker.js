@@ -96,6 +96,8 @@ export default {
       }
       if (url.searchParams.get("test") === "tts") {
         if (!hasPretestAccess(request)) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
+        const rate = await checkPretestRateLimit();
+        if (!rate.ok) return new Response(JSON.stringify({ error: rate.error }), { status: rate.status, headers });
         if (!env.CILLA_API_KEY) {
           return new Response(JSON.stringify({ ok: false, stage: "secret_check", provider: "Cilla", error: "CILLA_API_KEY is missing" }), { status: 503, headers });
         }
