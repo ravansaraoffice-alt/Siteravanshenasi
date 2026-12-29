@@ -31,7 +31,7 @@
   <header>
     <h1>آزمایشگاه همکاری مانا و همراه مانا</h1>
     <p>محیط آزمایشی مستقل؛ جدا از نسخهٔ اصلی یار من.</p>
-    <div class="notice">این صفحه هنوز به Worker نهایی متصل نشده است. تا زمانی که نشانی دقیق Worker وارد و اتصال مجاز تنظیم نشود، هیچ درخواستی ارسال نکن. هر بار فشردن دکمهٔ اجرا می‌تواند از سهمیهٔ هوش مصنوعی استفاده کند.</div>
+    <div class="notice">اتصال Worker هنوز پیکربندی نشده است. برای محافظت از Secret، نشانی مقصد در این صفحه قابل‌تغییر نیست و تا ثبت نشانی معتبر، هیچ توکنی ارسال نخواهد شد.</div>
   </header>
 
   <section class="panel">
@@ -59,7 +59,7 @@
 </main>
 <script>
 (() => {
-  const endpoint = document.getElementById("endpoint");
+  const WORKER_ENDPOINT = ""; // Set only after verifying the exact Cloudflare Worker URL.
   const token = document.getElementById("token");
   const prompt = document.getElementById("prompt");
   const run = document.getElementById("run");
@@ -98,7 +98,7 @@
     companion.textContent = "در انتظار پاسخ...";
     mana.textContent = "در انتظار پاسخ...";
     try {
-      const response = await fetch(parsed.href, {
+      const response = await fetch(WORKER_ENDPOINT, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
