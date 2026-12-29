@@ -177,6 +177,67 @@ export default {
 
       const body = await request.json();
 
+      // Isolated research pretest: does not alter the normal Mana chat path.
+      if (body.action === "model_pretest") {
+        const modelIds = {
+          gemma: "@cf/google/gemma-4-26b-a4b-it",
+          glm: "@cf/zai-org/glm-4.7-flash"
+        };
+        const modelId = modelIds[body.model];
+        const systemPrompt = typeof body.systemPrompt === "string" ? body.systemPrompt.trim() : "";
+        const testMessage = typeof body.message === "string" ? body.message.trim() : "";
+
+        if (!modelId || !systemPrompt || systemPrompt.length > 12000 ||
+            !testMessage || testMessage.length > 4000) {
+          return new Response(JSON.stringify({
+            error: "درخواست پیش‌آزمون نامعتبر است؛ مدل، پرامپت و یک پیام معتبر لازم است."
+          }), { status: 400, headers });
+        }
+
+        try {
+          const result = await env.AI.run(modelId, {
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: testMessage }
+            ],
+            max_tokens: 700,
+            temperature: 0,
+            top_p: 1
+          });
+
+          const reply =
+            (typeof result.response === "string" && result.response.trim()) ||
+            (typeof result.choices?.[0]?.message?.content === "string" &&
+              result.choices[0].message.content.trim()) ||
+            "";
+
+          if (!reply) {
+            return new Response(JSON.stringify({
+              error: "مدل پاسخ متنی قابل استفاده‌ای برنگرداند.",
+              model: modelId
+            }), { status: 502, headers });
+          }
+
+          return new Response(JSON.stringify({
+            reply,
+            metadata: {
+              purpose: "isolated_model_selection_pretest",
+              model: modelId,
+              temperature: 0,
+              top_p: 1,
+              seed: "not_set",
+              max_tokens: 700
+            }
+          }), { headers });
+        } catch (error) {
+          console.error("Model pretest error:", String(error));
+          return new Response(JSON.stringify({
+            error: "اجرای پیش‌آزمون مدل ناموفق بود.",
+            model: modelId
+          }), { status: 502, headers });
+        }
+      }
+
       if (body.action === "transcribe") {
         const contentType = request.headers.get("Content-Type") || "";
         if (!contentType.startsWith("audio/")) {
