@@ -6,7 +6,7 @@ export default {
     // Private access gate for the isolated multi-agent test endpoint.
     const hasPretestAccess = (req) => {
       const expected = env.MANA_PRETEST_TOKEN;
-      const supplied = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+      const supplied = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
       if (typeof expected !== "string" || expected.length < 32 || !supplied) return false;
       const a = new TextEncoder().encode(expected);
       const b = new TextEncoder().encode(supplied);
@@ -74,10 +74,11 @@ export default {
         return new Response(JSON.stringify({ error: "متن باید بین ۱ تا ۴۰۰۰ نویسه باشد." }), { status: 400, headers });
       }
 
-      const model = "@cf/google/gemma-4-26b-a4b-it";
+      const companionModel = "@cf/zai-org/glm-4.7-flash";
+      const manaModel = "@cf/google/gemma-4-26b-a4b-it";
 
       // Agent 2: independent reviewer. It does not access the internet or execute actions.
-      const companionResult = await env.AI.run(model, {
+      const companionResult = await env.AI.run(companionModel, {
         messages: [
           {
             role: "system",
@@ -95,7 +96,7 @@ export default {
         "تحلیل مستقلی دریافت نشد.";
 
       // Mana reviews the independent analysis and writes the user-facing answer.
-      const manaResult = await env.AI.run(model, {
+      const manaResult = await env.AI.run(manaModel, {
         messages: [
           {
             role: "system",
