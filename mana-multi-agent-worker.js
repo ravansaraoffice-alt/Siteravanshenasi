@@ -1,7 +1,7 @@
 export default {
   async fetch(request, env) {
-    const allowedOrigin = "https://green-frog-cfea.ravansaraoffice.workers.dev";
     const origin = request.headers.get("Origin");
+    const requestOrigin = new URL(request.url).origin;
 
     // Private access gate for the isolated multi-agent test endpoint.
     const hasPretestAccess = (req) => {
@@ -38,20 +38,27 @@ export default {
       "Cache-Control": "no-store"
     };
 
-    if (origin && origin !== allowedOrigin) {
+    // Allow browser requests only from this exact Worker origin.
+    if (origin && origin !== requestOrigin) {
       return new Response(JSON.stringify({ error: "Origin not allowed" }), { status: 403, headers });
     }
-    if (origin === allowedOrigin) headers["Access-Control-Allow-Origin"] = allowedOrigin;
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers });
     }
     if (request.method === "GET") {
-      return new Response(JSON.stringify({
-        status: "Mana multi-agent experiment is ready",
-        mode: "two-agent collaboration",
-        deployed: false
-      }), { headers });
+      const url = new URL(request.url);
+      if (url.pathname === "/health") {
+        return new Response(JSON.stringify({
+          status: "Mana multi-agent experiment is ready",
+          mode: "two-agent collaboration",
+          deployed: false
+        }), { headers });
+      }
+      if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") {
+        return new Response("Static assets binding is not configured", { status: 503 });
+      }
+      return env.ASSETS.fetch(request);
     }
     if (request.method !== "POST") {
       return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers });
