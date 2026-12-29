@@ -18,6 +18,22 @@ export default {
       return diff === 0;
     };
 
+    // Shared, approximate rate limit for all private pretest/diagnostic routes.
+    // Fail closed if the Cloudflare binding has not been configured.
+    const checkPretestRateLimit = async () => {
+      if (!env.MANA_PRETEST_LIMITER || typeof env.MANA_PRETEST_LIMITER.limit !== "function") {
+        return { ok: false, status: 503, error: "Pretest rate limiter is not configured" };
+      }
+      try {
+        const { success } = await env.MANA_PRETEST_LIMITER.limit({ key: "mana-private-pretest" });
+        return success
+          ? { ok: true }
+          : { ok: false, status: 429, error: "Pretest rate limit exceeded; try again later" };
+      } catch {
+        return { ok: false, status: 503, error: "Pretest rate limiter is unavailable" };
+      }
+    };
+
     const headers = {
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
@@ -41,6 +57,8 @@ export default {
       const url = new URL(request.url);
       if (url.searchParams.get("test") === "ditfa-tts") {
         if (!hasPretestAccess(request)) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
+        const rate = await checkPretestRateLimit();
+        if (!rate.ok) return new Response(JSON.stringify({ error: rate.error }), { status: rate.status, headers });
         if (!ditfaTtsKey) {
           return new Response(JSON.stringify({ ok: false, stage: "secret_check", provider: "Ditfa", error: "DITFA_API_KEY is missing" }), { status: 503, headers });
         }
@@ -196,6 +214,10 @@ export default {
       if (body.action === "model_pretest") {
         if (!hasPretestAccess(request)) {
           return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
+        }
+        const rate = await checkPretestRateLimit();
+        if (!rate.ok) {
+          return new Response(JSON.stringify({ error: rate.error }), { status: rate.status, headers });
         }
         const modelIds = {
           gemma: "@cf/google/gemma-4-26b-a4b-it",
