@@ -5,10 +5,23 @@ export default {
     const origin = request.headers.get("Origin");
     const ditfaTtsKey = env.DITFA_TTS_API_KEY || env.DITFA_API_KEY;
 
+    // Private access gate for cost-bearing diagnostic and model-pretest routes.
+    const hasPretestAccess = (req) => {
+      const expected = env.MANA_PRETEST_TOKEN;
+      const supplied = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      if (typeof expected !== "string" || expected.length < 32 || !supplied) return false;
+      const a = new TextEncoder().encode(expected);
+      const b = new TextEncoder().encode(supplied);
+      if (a.length !== b.length) return false;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+      return diff === 0;
+    };
+
     const headers = {
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Vary": "Origin"
     };
 
@@ -27,6 +40,7 @@ export default {
     if (request.method === "GET") {
       const url = new URL(request.url);
       if (url.searchParams.get("test") === "ditfa-tts") {
+        if (!hasPretestAccess(request)) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
         if (!ditfaTtsKey) {
           return new Response(JSON.stringify({ ok: false, stage: "secret_check", provider: "Ditfa", error: "DITFA_API_KEY is missing" }), { status: 503, headers });
         }
@@ -63,6 +77,7 @@ export default {
         }
       }
       if (url.searchParams.get("test") === "tts") {
+        if (!hasPretestAccess(request)) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
         if (!env.CILLA_API_KEY) {
           return new Response(JSON.stringify({ ok: false, stage: "secret_check", provider: "Cilla", error: "CILLA_API_KEY is missing" }), { status: 503, headers });
         }
@@ -179,6 +194,9 @@ export default {
 
       // Isolated research pretest: does not alter the normal Mana chat path.
       if (body.action === "model_pretest") {
+        if (!hasPretestAccess(request)) {
+          return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
+        }
         const modelIds = {
           gemma: "@cf/google/gemma-4-26b-a4b-it",
           glm: "@cf/zai-org/glm-4.7-flash"
