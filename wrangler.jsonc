@@ -11,5 +11,15 @@
       "enabled": true,
       "invocation_logs": true
     }
-  }
+  },
+  "ratelimits": [
+    {
+      "name": "MANA_PRETEST_LIMITER",
+      "namespace_id": "73012026",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
+  ]
 }
