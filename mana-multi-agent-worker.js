@@ -63,6 +63,10 @@ export default {
     if (request.method !== "POST") {
       return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers });
     }
+    // Only the same-origin root endpoint may trigger model execution.
+    if (new URL(request.url).pathname !== "/") {
+      return new Response(JSON.stringify({ error: "Not found" }), { status: 404, headers });
+    }
     if (!hasPretestAccess(request)) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
     }
