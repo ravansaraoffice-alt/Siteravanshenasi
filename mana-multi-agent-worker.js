@@ -79,7 +79,40 @@ export default {
     }
 
     try {
-      const body = await request.json();
+      // Enforce a hard byte limit before JSON parsing; the UI's character limit is not sufficient.
+      const MAX_BODY_BYTES = 24 * 1024;
+      const contentLength = Number(request.headers.get("Content-Length") || 0);
+      if (contentLength > MAX_BODY_BYTES) {
+        return new Response(JSON.stringify({ error: "حجم درخواست بیش از حد مجاز است." }), { status: 413, headers });
+      }
+      if (!request.body) {
+        return new Response(JSON.stringify({ error: "درخواست خالی یا نامعتبر است." }), { status: 400, headers });
+      }
+      const reader = request.body.getReader();
+      const chunks = [];
+      let totalBytes = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > MAX_BODY_BYTES) {
+          await reader.cancel();
+          return new Response(JSON.stringify({ error: "حجم درخواست بیش از حد مجاز است." }), { status: 413, headers });
+        }
+        chunks.push(value);
+      }
+      const bodyBytes = new Uint8Array(totalBytes);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bodyBytes.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      let body;
+      try {
+        body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bodyBytes));
+      } catch {
+        return new Response(JSON.stringify({ error: "ساختار درخواست معتبر نیست." }), { status: 400, headers });
+      }
       const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
       if (!prompt || prompt.length > 4000) {
         return new Response(JSON.stringify({ error: "متن باید بین ۱ تا ۴۰۰۰ نویسه باشد." }), { status: 400, headers });
@@ -136,7 +169,8 @@ export default {
         }
       }), { headers });
     } catch (error) {
-      console.error("Mana multi-agent experiment error:", String(error));
+      // Do not log exception messages, request content, model output, or credentials.
+      console.error("Mana multi-agent experiment failed.");
       return new Response(JSON.stringify({
         error: "در اجرای آزمایش همکاری مانا و همراهش مشکلی پیش آمد."
       }), { status: 500, headers });
