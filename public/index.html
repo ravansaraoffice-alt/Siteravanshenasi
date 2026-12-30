@@ -65,15 +65,28 @@ button:disabled{opacity:.55}.notice{background:#fff8e8;border:1px solid #f0d99c;
         headers: {"Content-Type":"application/json","Authorization":"Bearer " + secret},
         body: JSON.stringify({prompt:message}), cache:"no-store", credentials:"omit"
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || ("خطای اتصال: " + response.status));
+      if (!response.ok) {
+        if (response.status === 401) {
+          status.textContent = "توکن معتبر نیست؛ مقدار آن را بررسی کن.";
+        } else if (response.status === 429) {
+          status.textContent = "تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کن.";
+        } else if (response.status === 503) {
+          status.textContent = "سرویس آزمایشی موقتاً در دسترس نیست.";
+        } else {
+          status.textContent = "اجرای آزمایش ناموفق بود (کد " + response.status + ").";
+        }
+        companion.textContent = "پاسخی دریافت نشد.";
+        mana.textContent = "پاسخی دریافت نشد.";
+        return;
+      }
+      const data = await response.json();
       companion.textContent = data.collaboration?.companionAnalysis || "تحلیل همراه دریافت نشد.";
       mana.textContent = data.reply || "پاسخ مانا دریافت نشد.";
       status.textContent = "پاسخ دریافت شد. خروجی را جداگانه در برگهٔ ثبت آزمایش وارد کن.";
-    } catch (error) {
+    } catch {
       companion.textContent = "پاسخی دریافت نشد.";
       mana.textContent = "پاسخی دریافت نشد.";
-      status.textContent = "اجرای آزمایش ناموفق بود: " + (error?.message || "خطای نامشخص");
+      status.textContent = "ارتباط با Worker برقرار نشد؛ اتصال اینترنت را بررسی کن و دوباره تلاش کن.";
     } finally {
       token.value = "";
       run.disabled = false;
