@@ -7,7 +7,7 @@ export default {
     const hasPretestAccess = (req) => {
       const expected = env.MANA_PRETEST_TOKEN;
       const supplied = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-      if (typeof expected !== "string" || expected.length < 32 || !supplied) return false;
+      if (typeof expected !== "string" || expected.length < 20 || !supplied) return false;
       const a = new TextEncoder().encode(expected);
       const b = new TextEncoder().encode(supplied);
       if (a.length !== b.length) return false;
