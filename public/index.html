@@ -16,9 +16,9 @@ button:disabled{opacity:.55}.notice{background:#fff8e8;border:1px solid #f0d99c;
 </style></head>
 <body><main>
 <header><h1>آزمایشگاه همکاری مانا و همراه مانا</h1><p>محیط آزمایشی مستقل؛ جدا از نسخهٔ اصلی یار من.</p>
-<div class="notice">این صفحه و Worker آزمایشی روی یک نشانی میزبانی می‌شوند. توکن فقط به همین Worker ارسال می‌شود. هر اجرای آزمایش می‌تواند از سهمیهٔ هوش مصنوعی استفاده کند.</div></header>
+<div class="notice">اتصال Worker هنوز پیکربندی نشده است. برای محافظت از Secret، مقصد درخواست در کد صفحه ثابت می‌ماند و تا تأیید نشانی دقیق، هیچ توکنی ارسال نمی‌شود. هر اجرای آزمایش می‌تواند از سهمیهٔ هوش مصنوعی استفاده کند.</div></header>
 <section class="panel"><h2>ورود امن به آزمایش</h2>
-<label for="token">توکن دسترسی (Secret)</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="توکن محرمانه را وارد کن">
+<label for="token">توکن دسترسی (Secret)</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="فعلاً توکن را وارد نکن">
 <p class="muted">توکن در این صفحه ذخیره نمی‌شود و پس از هر تلاش پاک خواهد شد.</p>
 <label for="prompt">پیام آزمایشی</label><textarea id="prompt" maxlength="4000" placeholder="پیام موردنظر برای آزمایش را بنویس..."></textarea>
 <button id="run" type="button">اجرای آزمایش همکاری</button><div id="status" class="status" role="status" aria-live="polite"></div></section>
@@ -28,8 +28,8 @@ button:disabled{opacity:.55}.notice{background:#fff8e8;border:1px solid #f0d99c;
 </main>
 <script>
 (() => {
-  // Same-origin endpoint: the token is sent only to this Worker.
-  const WORKER_ENDPOINT = "/";
+  // Intentionally blank until the exact deployed Worker URL and CORS origin are verified.
+  const WORKER_ENDPOINT = "";
   const token = document.getElementById("token");
   const prompt = document.getElementById("prompt");
   const run = document.getElementById("run");
@@ -65,28 +65,15 @@ button:disabled{opacity:.55}.notice{background:#fff8e8;border:1px solid #f0d99c;
         headers: {"Content-Type":"application/json","Authorization":"Bearer " + secret},
         body: JSON.stringify({prompt:message}), cache:"no-store", credentials:"omit"
       });
-      if (!response.ok) {
-        if (response.status === 401) {
-          status.textContent = "توکن معتبر نیست؛ مقدار آن را بررسی کن.";
-        } else if (response.status === 429) {
-          status.textContent = "تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کن.";
-        } else if (response.status === 503) {
-          status.textContent = "سرویس آزمایشی موقتاً در دسترس نیست.";
-        } else {
-          status.textContent = "اجرای آزمایش ناموفق بود (کد " + response.status + ").";
-        }
-        companion.textContent = "پاسخی دریافت نشد.";
-        mana.textContent = "پاسخی دریافت نشد.";
-        return;
-      }
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || ("خطای اتصال: " + response.status));
       companion.textContent = data.collaboration?.companionAnalysis || "تحلیل همراه دریافت نشد.";
       mana.textContent = data.reply || "پاسخ مانا دریافت نشد.";
       status.textContent = "پاسخ دریافت شد. خروجی را جداگانه در برگهٔ ثبت آزمایش وارد کن.";
-    } catch {
+    } catch (error) {
       companion.textContent = "پاسخی دریافت نشد.";
       mana.textContent = "پاسخی دریافت نشد.";
-      status.textContent = "ارتباط با Worker برقرار نشد؛ اتصال اینترنت را بررسی کن و دوباره تلاش کن.";
+      status.textContent = "اجرای آزمایش ناموفق بود: " + (error?.message || "خطای نامشخص");
     } finally {
       token.value = "";
       run.disabled = false;
