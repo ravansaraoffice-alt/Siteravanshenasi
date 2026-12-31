@@ -16,7 +16,8 @@ export default {
       return diff === 0;
     };
 
-    // Shared approximate limiter; fail closed if the binding is missing or unavailable.
+    // Intentional global cap for the whole private pretest, not a per-user quota.
+    // Fail closed if the binding is missing or unavailable.
     const checkPretestRateLimit = async () => {
       if (!env.MANA_PRETEST_LIMITER || typeof env.MANA_PRETEST_LIMITER.limit !== "function") {
         return { ok: false, status: 503, error: "Pretest rate limiter is not configured" };
@@ -32,14 +33,16 @@ export default {
     };
     const headers = {
       "Content-Type": "application/json; charset=utf-8",
-      "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
+      "Access-Control-Allow-Origin": requestOrigin,
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Vary": "Origin",
       "Cache-Control": "no-store"
     };
 
-    // Allow browser requests only from this exact Worker origin.
-    if (origin && origin !== requestOrigin) {
+    // Require the exact Worker origin for browser preflight and all POST requests.
+    // Missing Origin is rejected too; the private UI uses same-origin browser requests.
+    if ((request.method === "OPTIONS" || request.method === "POST") && origin !== requestOrigin) {
       return new Response(JSON.stringify({ error: "Origin not allowed" }), { status: 403, headers });
     }
 
