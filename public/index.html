@@ -21,6 +21,7 @@ button:disabled{opacity:.55}.notice{background:#fff8e8;border:1px solid #f0d99c;
 <label for="token">توکن دسترسی (Secret)</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="فعلاً توکن را وارد نکن">
 <p class="muted">توکن در این صفحه ذخیره نمی‌شود و پس از هر تلاش پاک خواهد شد.</p>
 <label for="prompt">پیام آزمایشی</label><textarea id="prompt" maxlength="4000" placeholder="پیام موردنظر برای آزمایش را بنویس..."></textarea>
+<button id="check" type="button" style="background:#526579">بررسی امن توکن (بدون اجرای AI)</button>
 <button id="run" type="button">اجرای آزمایش همکاری</button><div id="status" class="status" role="status" aria-live="polite"></div></section>
 <section class="panel"><h2>تحلیل مستقل همراه مانا</h2><div id="companion" class="result">هنوز آزمایشی اجرا نشده است.</div></section>
 <section class="panel"><h2>پاسخ نهایی مانا</h2><div id="mana" class="result">هنوز آزمایشی اجرا نشده است.</div></section>
@@ -33,7 +34,35 @@ button:disabled{opacity:.55}.notice{background:#fff8e8;border:1px solid #f0d99c;
   const token = document.getElementById("token");
   const prompt = document.getElementById("prompt");
   const run = document.getElementById("run");
+  const check = document.getElementById("check");
   const status = document.getElementById("status");
+
+  check.addEventListener("click", async () => {
+    const secret = token.value;
+    if (!secret) {
+      status.textContent = "ابتدا توکن را در کادر بالا وارد کن؛ آن را برای هیچ‌کس ارسال نکن.";
+      return;
+    }
+    check.disabled = true;
+    status.textContent = "در حال بررسی دسترسی؛ هیچ مدل هوش مصنوعی اجرا نمی‌شود...";
+    try {
+      const response = await fetch(window.location.origin + "/", {
+        method: "POST",
+        headers: {"Content-Type":"application/json","Authorization":"Bearer " + secret},
+        body: JSON.stringify({pretestCheck:true}), cache:"no-store", credentials:"same-origin"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.authorized !== true) {
+        throw new Error("توکن تأیید نشد یا Secret در این Preview در دسترس نیست.");
+      }
+      status.textContent = "موفق: توکن در همین Preview تأیید شد. هیچ AI اجرا و هیچ سهمیه‌ای مصرف نشد.";
+    } catch (error) {
+      status.textContent = error?.message || "بررسی ناموفق بود؛ هیچ AI اجرا نشد.";
+    } finally {
+      token.value = "";
+      check.disabled = false;
+    }
+  });
   const companion = document.getElementById("companion");
   const mana = document.getElementById("mana");
 
