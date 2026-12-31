@@ -70,6 +70,16 @@ export default {
     if (!hasPretestAccess(request)) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
     }
+    // A credential-only dry run: confirms the supplied Secret without rate-limit or AI usage.
+    // It deliberately returns no information about the Secret value or its configuration state.
+    const pretestCheck = await request.clone().json().catch(() => null);
+    if (pretestCheck && pretestCheck.pretestCheck === true) {
+      return new Response(JSON.stringify({
+        authorized: true,
+        ai_called: false,
+        rate_limiter_used: false
+      }), { headers });
+    }
     const rate = await checkPretestRateLimit();
     if (!rate.ok) {
       return new Response(JSON.stringify({ error: rate.error }), { status: rate.status, headers });
