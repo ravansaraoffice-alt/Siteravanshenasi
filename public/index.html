@@ -16,20 +16,20 @@ button:disabled{opacity:.55}.notice{background:#fff8e8;border:1px solid #f0d99c;
 </style></head>
 <body><main>
 <header><h1>آزمایشگاه همکاری مانا و همراه مانا</h1><p>محیط آزمایشی مستقل؛ جدا از نسخهٔ اصلی یار من.</p>
-<div class="notice">اتصال Worker هنوز پیکربندی نشده است. برای محافظت از Secret، مقصد درخواست در کد صفحه ثابت می‌ماند و تا تأیید نشانی دقیق، هیچ توکنی ارسال نمی‌شود. هر اجرای آزمایش می‌تواند از سهمیهٔ هوش مصنوعی استفاده کند.</div></header>
+<div class="notice">بررسی امن توکن در همین Preview فعال است و بدون اجرای AI انجام می‌شود. اجرای آزمایش همکاری فعلاً غیرفعال است؛ تا تأیید جداگانه، هیچ درخواست آزمایشی به مدل‌های هوش مصنوعی فرستاده نمی‌شود.</div></header>
 <section class="panel"><h2>ورود امن به آزمایش</h2>
-<label for="token">توکن دسترسی (Secret)</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="فعلاً توکن را وارد نکن">
-<p class="muted">توکن در این صفحه ذخیره نمی‌شود و پس از هر تلاش پاک خواهد شد.</p>
-<label for="prompt">پیام آزمایشی</label><textarea id="prompt" maxlength="4000" placeholder="پیام موردنظر برای آزمایش را بنویس..."></textarea>
+<label for="token">توکن دسترسی (Secret)</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="فقط برای بررسی امن وارد کن">
+<p class="muted">توکن در این صفحه ذخیره نمی‌شود و پس از هر تلاش پاک خواهد شد. آن را در اختیار هیچ‌کس قرار نده.</p>
+<label for="prompt">پیام آزمایشی</label><textarea id="prompt" maxlength="4000" placeholder="فعلاً نیازی به واردکردن پیام نیست؛ اجرای AI غیرفعال است."></textarea>
 <button id="check" type="button" style="background:#526579">بررسی امن توکن (بدون اجرای AI)</button>
-<button id="run" type="button">اجرای آزمایش همکاری</button><div id="status" class="status" role="status" aria-live="polite"></div></section>
+<button id="run" type="button" disabled>اجرای آزمایش همکاری (فعلاً غیرفعال)</button><div id="status" class="status" role="status" aria-live="polite"></div></section>
 <section class="panel"><h2>تحلیل مستقل همراه مانا</h2><div id="companion" class="result">هنوز آزمایشی اجرا نشده است.</div></section>
 <section class="panel"><h2>پاسخ نهایی مانا</h2><div id="mana" class="result">هنوز آزمایشی اجرا نشده است.</div></section>
 <p class="muted">نسخهٔ آزمایشی است؛ خروجی‌ها برای ارزیابی پژوهشی‌اند و نباید بدون بررسی پاسخ قطعی تلقی شوند.</p>
 </main>
 <script>
 (() => {
-  // Intentionally blank until the exact deployed Worker URL and CORS origin are verified.
+  // Intentionally blank until a separately approved AI endpoint configuration.
   const WORKER_ENDPOINT = "";
   const token = document.getElementById("token");
   const prompt = document.getElementById("prompt");
@@ -71,7 +71,7 @@ button:disabled{opacity:.55}.notice{background:#fff8e8;border:1px solid #f0d99c;
     const message = prompt.value.trim();
     if (!WORKER_ENDPOINT) {
       token.value = "";
-      status.textContent = "اتصال هنوز از نظر امنیتی تنظیم نشده است؛ توکن را وارد نکن.";
+      status.textContent = "اجرای آزمایش فعلاً غیرفعال است؛ هیچ توکنی ارسال نشد.";
       return;
     }
     if (!secret || !message) {
