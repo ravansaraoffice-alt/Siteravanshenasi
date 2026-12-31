@@ -25,5 +25,10 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": ["/", "/health"]
+  },
+  "previews": {
+    "ai": {
+      "binding": "AI"
+    }
   }
 }
