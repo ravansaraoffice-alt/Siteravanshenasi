@@ -25,5 +25,20 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": ["/", "/health"]
+  },
+  "previews": {
+    "ratelimits": [
+      {
+        "name": "MANA_PRETEST_LIMITER",
+        "namespace_id": "73012027",
+        "simple": {
+          "limit": 5,
+          "period": 60
+        }
+      }
+    ],
+    "ai": {
+      "binding": "AI"
+    }
   }
 }
