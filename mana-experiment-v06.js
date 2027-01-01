@@ -63,14 +63,14 @@ export const CONDITION_CALLS = Object.freeze({
     role("blind_synthesis", "blind-aggregator", 700, "C_BLIND_SYNTHESIS", { anonymizeModelNames: true })
   ]),
   D1: Object.freeze([
-    role("initial_analysis", "D1-self-critic", 500, "D1_INITIAL"),
-    role("self_critique", "D1-self-critic", 350, "D1_SELF_CRITIQUE"),
-    role("post_self_critique_final", "D1-self-critic", 700, "D1_FINAL")
+    role("initial_analysis", "mana", 500, "D1_INITIAL"),
+    role("self_critique", "mana", 350, "D1_SELF_CRITIQUE"),
+    role("post_self_critique_final", "mana", 700, "D1_FINAL")
   ]),
   D2: Object.freeze([
-    role("initial_analysis", "D2-self-critic", 500, "D2_INITIAL"),
-    role("self_critique", "D2-self-critic", 350, "D2_SELF_CRITIQUE"),
-    role("post_self_critique_final", "D2-self-critic", 700, "D2_FINAL")
+    role("initial_analysis", "companion", 500, "D2_INITIAL"),
+    role("self_critique", "companion", 350, "D2_SELF_CRITIQUE"),
+    role("post_self_critique_final", "companion", 700, "D2_FINAL")
   ]),
   E: Object.freeze([
     role("initial_analysis", "mana", 500, "E_MANA_INITIAL"),
