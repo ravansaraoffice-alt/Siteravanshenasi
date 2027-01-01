@@ -161,10 +161,13 @@ export function buildExecutionPlan(messageIds) {
 export function classifyTruncation({ finishReason, outputTokens, maxTokens }) {
   const normalized = String(finishReason || "").toLowerCase();
   const knownLimitReasons = new Set(["length", "max_tokens", "max_output_tokens"]);
-  if (knownLimitReasons.has(normalized)) return true;
+  const knownCompleteReasons = new Set(["stop", "eos", "end_turn", "completed", "stop_sequence"]);
+  if (knownLimitReasons.has(normalized)) return "yes";
+  if (knownCompleteReasons.has(normalized)) return "no";
   if (Number.isFinite(outputTokens) && Number.isFinite(maxTokens) &&
-      outputTokens >= maxTokens) return true;
-  return false;
+      outputTokens >= maxTokens) return "yes";
+  // Missing or provider-specific metadata is not evidence of a complete answer.
+  return "unknown";
 }
 
 export function validateCallRecord(record) {
