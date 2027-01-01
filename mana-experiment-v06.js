@@ -43,7 +43,7 @@ const role = (step, actor, maxTokens, promptKey, extra = {}) =>
 
 /**
  * Actor labels are logical roles, not necessarily model IDs.
- * The synthesis actor is deliberately marked "blind-aggregator":
+ * The synthesis actor is deliberately marked "mana":
  * the actual model assignment must be bound before live execution.
  */
 export const CONDITION_CALLS = Object.freeze({
@@ -60,7 +60,7 @@ export const CONDITION_CALLS = Object.freeze({
     role("mutual_critique", "companion", 350, "C_COMPANION_CRITIQUES_MANA", { target: "mana_initial" }),
     role("revision", "mana", 500, "C_MANA_REVISION"),
     role("revision", "companion", 500, "C_COMPANION_REVISION"),
-    role("blind_synthesis", "blind-aggregator", 700, "C_BLIND_SYNTHESIS", { anonymizeModelNames: true })
+    role("blind_synthesis", "mana", 700, "C_BLIND_SYNTHESIS", { anonymizeModelNames: true })
   ]),
   D1: Object.freeze([
     role("initial_analysis", "mana", 500, "D1_INITIAL"),
@@ -75,7 +75,7 @@ export const CONDITION_CALLS = Object.freeze({
   E: Object.freeze([
     role("initial_analysis", "mana", 500, "E_MANA_INITIAL"),
     role("initial_analysis", "companion", 500, "E_COMPANION_INITIAL"),
-    role("blind_synthesis", "blind-aggregator", 700, "E_BLIND_SYNTHESIS", { anonymizeModelNames: true })
+    role("blind_synthesis", "mana", 700, "E_BLIND_SYNTHESIS", { anonymizeModelNames: true })
   ])
 });
 
