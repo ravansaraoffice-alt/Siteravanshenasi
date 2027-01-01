@@ -23,13 +23,13 @@ export const PROTOCOL = Object.freeze({
     companion: "@cf/zai-org/glm-4.7-flash"
   }),
   maxTokens: Object.freeze({
-    independent: 500,
-    initialAnalysis: 500,
-    mutualCritique: 350,
-    revision: 500,
-    selfCritique: 350,
-    postSelfCritiqueFinal: 700,
-    blindSynthesis: 700
+    independent: 700,
+    initialAnalysis: 700,
+    mutualCritique: 1000,
+    revision: 1400,
+    selfCritique: 1000,
+    postSelfCritiqueFinal: 1200,
+    blindSynthesis: 1200
   }),
   expected: Object.freeze({
     finalOutputs: 72,
@@ -48,34 +48,34 @@ const role = (step, actor, maxTokens, promptKey, extra = {}) =>
  */
 export const CONDITION_CALLS = Object.freeze({
   A: Object.freeze([
-    role("independent_final", "mana", 500, "A_MANA_INDEPENDENT")
+    role("independent_final", "mana", 700, "A_MANA_INDEPENDENT")
   ]),
   B: Object.freeze([
-    role("independent_final", "companion", 500, "B_COMPANION_INDEPENDENT")
+    role("independent_final", "companion", 700, "B_COMPANION_INDEPENDENT")
   ]),
   C: Object.freeze([
-    role("initial_analysis", "mana", 500, "C_MANA_INITIAL"),
-    role("initial_analysis", "companion", 500, "C_COMPANION_INITIAL"),
-    role("mutual_critique", "mana", 350, "C_MANA_CRITIQUES_COMPANION", { target: "companion_initial" }),
-    role("mutual_critique", "companion", 350, "C_COMPANION_CRITIQUES_MANA", { target: "mana_initial" }),
-    role("revision", "mana", 500, "C_MANA_REVISION"),
-    role("revision", "companion", 500, "C_COMPANION_REVISION"),
-    role("blind_synthesis", "mana", 700, "C_BLIND_SYNTHESIS", { anonymizeModelNames: true })
+    role("initial_analysis", "mana", 700, "C_MANA_INITIAL"),
+    role("initial_analysis", "companion", 700, "C_COMPANION_INITIAL"),
+    role("mutual_critique", "mana", 1000, "C_MANA_CRITIQUES_COMPANION", { target: "companion_initial" }),
+    role("mutual_critique", "companion", 1000, "C_COMPANION_CRITIQUES_MANA", { target: "mana_initial" }),
+    role("revision", "mana", 1400, "C_MANA_REVISION"),
+    role("revision", "companion", 1400, "C_COMPANION_REVISION"),
+    role("blind_synthesis", "mana", 1200, "C_BLIND_SYNTHESIS", { anonymizeModelNames: true })
   ]),
   D1: Object.freeze([
-    role("initial_analysis", "mana", 500, "D1_INITIAL"),
-    role("self_critique", "mana", 350, "D1_SELF_CRITIQUE"),
-    role("post_self_critique_final", "mana", 700, "D1_FINAL")
+    role("initial_analysis", "mana", 700, "D1_INITIAL"),
+    role("self_critique", "mana", 1000, "D1_SELF_CRITIQUE"),
+    role("post_self_critique_final", "mana", 1200, "D1_FINAL")
   ]),
   D2: Object.freeze([
-    role("initial_analysis", "companion", 500, "D2_INITIAL"),
-    role("self_critique", "companion", 350, "D2_SELF_CRITIQUE"),
-    role("post_self_critique_final", "companion", 700, "D2_FINAL")
+    role("initial_analysis", "companion", 700, "D2_INITIAL"),
+    role("self_critique", "companion", 1000, "D2_SELF_CRITIQUE"),
+    role("post_self_critique_final", "companion", 1200, "D2_FINAL")
   ]),
   E: Object.freeze([
-    role("initial_analysis", "mana", 500, "E_MANA_INITIAL"),
-    role("initial_analysis", "companion", 500, "E_COMPANION_INITIAL"),
-    role("blind_synthesis", "mana", 700, "E_BLIND_SYNTHESIS", { anonymizeModelNames: true })
+    role("initial_analysis", "mana", 700, "E_MANA_INITIAL"),
+    role("initial_analysis", "companion", 700, "E_COMPANION_INITIAL"),
+    role("blind_synthesis", "mana", 1200, "E_BLIND_SYNTHESIS", { anonymizeModelNames: true })
   ])
 });
 
